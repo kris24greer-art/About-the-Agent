@@ -1,0 +1,8 @@
+{
+  "name": "KCG Automation Add-Ons",
+  "description": "Standalone showcase for KCG Consulting's 24/7 AI Receptionist and Lead Pipeline & Two-Way Inbox optional automation add-ons for local businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

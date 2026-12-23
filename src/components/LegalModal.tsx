@@ -97,7 +97,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close legal information dialog"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.04] text-[#D4D4D8] hover:bg-white/[0.1] hover:text-white transition-colors"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/35 bg-white/[0.06] text-white hover:border-white/60 hover:bg-white/[0.12] transition-colors"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -107,21 +107,23 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         <div
           role="tablist"
           aria-label="Legal sections"
-          className="flex items-center gap-1 border-b border-white/[0.08] bg-[#0D1016] px-6 py-2.5"
+          className="flex flex-wrap items-center gap-1 border-b border-white/[0.12] bg-[#0D1016] px-6 py-2.5"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`legal-tab-${tab.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls="legal-modal-tabpanel"
                 onClick={() => onChangeTab(tab.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`min-h-[36px] rounded-md border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   active
-                    ? 'bg-white text-[#0A0D12]'
-                    : 'text-[#A1A1AA] hover:text-white'
+                    ? 'border-white bg-white text-[#0A0D12]'
+                    : 'border-transparent text-[#D4D4D8] hover:border-white/30 hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -131,7 +133,12 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto px-6 py-6 text-sm leading-relaxed text-[#D4D4D8]">
+        <div
+          id="legal-modal-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`legal-tab-${activeTab}`}
+          className="overflow-y-auto px-6 py-6 text-sm leading-relaxed text-[#D4D4D8]"
+        >
           {activeTab === 'privacy' && (
             <div className="space-y-4">
               <h3 className="text-base font-medium text-white">
@@ -157,6 +164,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 or call{' '}
                 <a
                   href={CONTACT_LINKS.phoneHref}
+                  aria-label={`Call KCG Consulting at ${CONTACT_LINKS.phoneDisplay}`}
                   className="text-white underline underline-offset-4 hover:text-[#D4D4D8]"
                 >
                   {CONTACT_LINKS.phoneDisplay}
@@ -192,10 +200,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             <div className="space-y-4">
               <h3 className="text-base font-medium text-white">Terms of Use</h3>
               <p>
-                This website is an informational showcase for optional automation add-ons offered by KCG Consulting (Central Point, Oregon). Add-on pricing displayed here ($400 setup + $99/mo for 24/7 AI Receptionist; $500 setup + $149/mo for Lead Pipeline &amp; Two-Way Inbox) applies as optional upgrades alongside KCG Consulting base plans (Tier 1, Tier 2, or Tier 3) and is finalized in a written service agreement prior to billing.
+                This website is an informational showcase for optional automation add-ons offered by KCG Consulting (Central Point, Oregon). Add-on pricing displayed here ($400 setup + $99/mo for 24/7 AI Receptionist; $500 setup + $149/mo for Lead Pipeline &amp; Two-Way Inbox) applies as optional upgrades alongside KCG Consulting base plans (Tier 1, Tier 2, or Tier 3) with a 6-month initial commitment (month-to-month after with 30-day notice), finalized in a written service agreement prior to billing.
               </p>
               <p>
-                Interactive UI mockups and the six Sample Workflow Previews on this page are fictional illustrative examples designed to demonstrate system behavior; published industry statistics cite their original third-party research sources.
+                Interactive AI prompts, sample responses, owner SMS summaries, and the six Sample Workflow Previews on this page are fictional illustrative examples only (no live API calls are made). Real quotes, estimates, and scheduling availability vary by business scope and are confirmed directly after inquiry; published industry statistics cite their original third-party research sources.
               </p>
               <p className="text-xs text-[#A1A1AA]">
                 Questions? Contact KCG Consulting · {CONTACT_LINKS.location} ·{' '}

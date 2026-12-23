@@ -49,7 +49,7 @@ export const NavbarAndHero: React.FC = () => {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
           scrolled || mobileMenuOpen
-            ? 'bg-[#0A0D12]/85 backdrop-blur-md border-b border-white/[0.08]'
+            ? 'bg-[#0A0D12]/92 backdrop-blur-md border-b border-white/[0.14]'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
@@ -85,13 +85,13 @@ export const NavbarAndHero: React.FC = () => {
               href={CONTACT_LINKS.mainSite}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[13px] font-medium text-[#A1A1AA] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               ← Back to KCG
             </a>
             <a
               href="#pricing"
-              className="inline-flex items-center justify-center rounded-lg border border-white/20 bg-white/[0.04] px-4 py-2 text-[13px] font-medium text-white hover:border-white/40 hover:bg-white/[0.09] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-white/40 bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white hover:border-white/65 hover:bg-white/[0.12] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
               Get Started
             </a>
@@ -104,7 +104,7 @@ export const NavbarAndHero: React.FC = () => {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-white hover:bg-white/[0.1] transition-colors"
+            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-lg border border-white/35 bg-white/[0.06] text-white hover:border-white/60 hover:bg-white/[0.12] transition-colors"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -160,6 +160,10 @@ export const NavbarAndHero: React.FC = () => {
               src={ASSETS.heroDusk}
               alt=""
               aria-hidden="true"
+              width={1376}
+              height={768}
+              fetchPriority="high"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setHeroImgFailed(true)}
               className="h-full w-full object-cover object-center opacity-90"

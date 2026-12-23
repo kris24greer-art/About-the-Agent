@@ -28,7 +28,7 @@ export const WorkflowScenariosSection: React.FC = () => {
         {WORKFLOW_SCENARIOS.map((scenario) => (
           <article
             key={scenario.id}
-            className="flex flex-col justify-between rounded-xl border border-white/[0.09] bg-[#12161E] p-6"
+            className="flex flex-col justify-between rounded-xl border border-white/[0.14] bg-[#12161E] p-6"
           >
             <div>
               <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#A1A1AA]">
@@ -45,7 +45,7 @@ export const WorkflowScenariosSection: React.FC = () => {
             </div>
 
             <div className="mt-5 border-t border-white/[0.08] pt-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C25E2C]">
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#E07A48]">
                 Automated Result
               </p>
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#E4E4E7]">

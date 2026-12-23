@@ -26,7 +26,10 @@ export const ClosingCtaAndFooter: React.FC<ClosingCtaAndFooterProps> = ({
               src={ASSETS.ctaDusk}
               alt=""
               aria-hidden="true"
+              width={1376}
+              height={768}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setCtaImgFailed(true)}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
@@ -55,19 +58,20 @@ export const ClosingCtaAndFooter: React.FC<ClosingCtaAndFooterProps> = ({
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
+                href={CONTACT_LINKS.phoneHref}
+                aria-label={`Call KCG Consulting at ${CONTACT_LINKS.phoneDisplay}`}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0A0D12] hover:bg-white/90 transition-colors whitespace-nowrap"
+              >
+                <Phone className="h-4 w-4 text-[#A4471B]" aria-hidden="true" />
+                <span>Talk With Kris — {CONTACT_LINKS.phoneDisplay}</span>
+              </a>
+              <a
                 href={CONTACT_LINKS.contactSection}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0A0D12] hover:bg-white/90 transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 bg-[#0A0D12]/65 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm hover:border-white/65 hover:bg-[#0A0D12]/80 transition-colors whitespace-nowrap"
               >
-                Talk With Kris — {CONTACT_LINKS.phoneDisplay}
-              </a>
-              <a
-                href={CONTACT_LINKS.phoneHref}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-[#0A0D12]/55 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-sm hover:border-white/45 hover:bg-[#0A0D12]/75 transition-colors whitespace-nowrap"
-              >
-                <Phone className="h-4 w-4 text-[#C25E2C]" aria-hidden="true" />
-                <span>Call Direct</span>
+                <span>Request a Callback</span>
               </a>
             </div>
           </div>
@@ -152,7 +156,8 @@ export const ClosingCtaAndFooter: React.FC<ClosingCtaAndFooterProps> = ({
                 <li>
                   <a
                     href={CONTACT_LINKS.phoneHref}
-                    className="hover:text-white transition-colors tabular-nums"
+                    aria-label={`Call KCG Consulting at ${CONTACT_LINKS.phoneDisplay}`}
+                    className="inline-flex min-h-[28px] items-center underline decoration-white/30 underline-offset-4 hover:text-white hover:decoration-white transition-colors tabular-nums"
                   >
                     {CONTACT_LINKS.phoneDisplay}
                   </a>

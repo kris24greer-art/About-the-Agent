@@ -1,7 +1,7 @@
 import type { PipelineLead } from '../utils/showcaseLogic';
-import heroDuskImg from '../assets/images/hero_dusk_ridge_1797724987478.jpg';
-import bentoDuskImg from '../assets/images/bento_dusk_portrait_1797724987441.jpg';
-import ctaDuskImg from '../assets/images/cta_dusk_horizon_1797724988683.jpg';
+import heroDuskImg from '../assets/images/hero_dusk_ridge.webp';
+import bentoDuskImg from '../assets/images/bento_dusk_portrait.webp';
+import ctaDuskImg from '../assets/images/cta_dusk_horizon.webp';
 
 export const ASSETS = {
   heroDusk: heroDuskImg,
@@ -62,34 +62,37 @@ export interface ReceptionistScenario {
 
 export const RECEPTIONIST_SCENARIOS: readonly ReceptionistScenario[] = [
   {
-    id: 'roof-leak',
-    label: '9:40 PM Leak',
-    time: '9:40 PM',
-    visitorQuestion: 'Do you repair flashing leaks in Medford? Water just started spotting our ceiling.',
+    id: 'hours-availability',
+    label: 'Hours & Availability',
+    time: 'Sat 2:15 PM',
+    visitorQuestion: 'Are you open this weekend, and what is your earliest availability next week?',
     aiReply:
-      'Yes — we service Medford and the Rogue Valley. Can I grab your street area and best callback number so our crew can prioritize your roof check tomorrow morning?',
-    ownerSummary: 'Warm lead captured: Flashing leak in Medford · Ready for 8:00 AM callback · Phone + photo notes attached.',
-    capturedTag: 'Medford · Urgent Inspection',
+      'We are closed on weekends, and our next opening is Monday at 8:00 AM. Share your name and best callback number and our team will confirm a time first thing Monday.',
+    ownerSummary:
+      'SMS Summary: Availability inquiry · Asked about weekend hours & next-week opening · Callback # captured · Queued for Monday 8:00 AM follow-up.',
+    capturedTag: 'Availability · Follow-Up Queued',
   },
   {
-    id: 'service-area',
-    label: 'Hours & Pricing',
-    time: '6:15 AM',
-    visitorQuestion: 'What are your shop hours and do you charge for a diagnostic quote on a mini-split?',
+    id: 'pricing-quotes',
+    label: 'Pricing & Quotes',
+    time: '6:50 PM',
+    visitorQuestion: 'How does your pricing work, and how can I get a quick estimate before booking?',
     aiReply:
-      'We run Mon–Fri 7:30 AM to 5:00 PM with $89 diagnostic visits (credited toward repair). Want me to hold a callback window and text you the checklist?',
-    ownerSummary: 'Qualified HVAC inquiry: Mini-split diagnostic · Knows $89 fee · Requested afternoon callback.',
-    capturedTag: 'Central Point · Mini-Split',
+      'Pricing is based on project scope, so we start with a quick estimate before you commit. Share a brief summary and your phone number and we will follow up with a clear quote.',
+    ownerSummary:
+      'SMS Summary: Estimate inquiry · Shared scope-based pricing overview · Callback # captured · Ready for quote follow-up.',
+    capturedTag: 'Estimate · Quote Follow-Up',
   },
   {
-    id: 'after-hours-book',
-    label: 'Weekend Quote',
-    time: 'Sat 3:22 PM',
-    visitorQuestion: 'Looking for a panel upgrade quote for a 200-amp detached shop in Grants Pass.',
+    id: 'service-area-next-steps',
+    label: 'Service Area & Next Steps',
+    time: '8:15 PM',
+    visitorQuestion: 'Do you cover my area, and what is the best way to start a consultation?',
     aiReply:
-      'We handle 200-amp shop upgrades across Jackson & Josephine counties. Share your email and preferred day and we will send a rough range plus site-visit times.',
-    ownerSummary: 'High-value project: 200A detached shop panel · Grants Pass · Email + address collected.',
-    capturedTag: 'Grants Pass · 200A Upgrade',
+      'We serve local customers across the region—share your ZIP code or neighborhood and best callback number, and our team will confirm coverage and schedule your consultation.',
+    ownerSummary:
+      'SMS Summary: Consultation lead · Local/ZIP coverage check · Callback # captured · Queued for team follow-up.',
+    capturedTag: 'Consultation · Local Lead',
   },
 ];
 

@@ -61,12 +61,15 @@ export const BentoAndCompareSection: React.FC = () => {
 
         <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-stretch">
           {/* Left tall atmospheric dusk photo card */}
-          <article className="relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-2xl border border-white/[0.1] p-7 dusk-fallback-card lg:col-span-4 lg:min-h-full">
+          <article className="relative flex min-h-[380px] flex-col justify-end overflow-hidden rounded-2xl border border-white/[0.16] p-7 dusk-fallback-card lg:col-span-4 lg:min-h-full">
             {!bentoImgFailed && (
               <img
                 src={ASSETS.bentoDusk}
                 alt="Atmospheric Southern Oregon twilight ridge behind dark evergreens"
+                width={896}
+                height={1200}
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setBentoImgFailed(true)}
                 className="absolute inset-0 h-full w-full object-cover object-center"
@@ -99,9 +102,9 @@ export const BentoAndCompareSection: React.FC = () => {
             {BENTO_FEATURES.map((feature) => (
               <article
                 key={feature.id}
-                className="flex flex-col justify-between rounded-xl border border-white/[0.09] bg-[#12161E] p-6"
+                className="flex flex-col justify-between rounded-xl border border-white/[0.14] bg-[#12161E] p-6"
               >
-                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.09] bg-white/[0.03]">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.18] bg-white/[0.04]">
                   {renderFeatureIcon(feature.icon)}
                 </div>
                 <div className="mt-5">
@@ -138,7 +141,7 @@ export const BentoAndCompareSection: React.FC = () => {
 
         <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-5 md:grid-cols-2">
           {/* Left muted card: Manual Follow-Up */}
-          <article className="rounded-2xl border border-white/[0.07] bg-[#0D1016] p-7 sm:p-8">
+          <article className="rounded-2xl border border-white/[0.14] bg-[#0D1016] p-7 sm:p-8">
             <h3 className="text-lg font-medium tracking-[-0.02em] text-[#A1A1AA]">
               Manual Follow-Up
             </h3>
@@ -152,7 +155,7 @@ export const BentoAndCompareSection: React.FC = () => {
                   className="flex items-start gap-3 text-sm leading-relaxed text-[#A1A1AA]"
                 >
                   <X
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#71717A]"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#A1A1AA]"
                     aria-hidden="true"
                   />
                   <span>{point}</span>
@@ -162,7 +165,7 @@ export const BentoAndCompareSection: React.FC = () => {
           </article>
 
           {/* Right highlighted slate card: With KCG Add-Ons */}
-          <article className="relative overflow-hidden rounded-2xl border border-white/[0.15] bg-[#12161E] p-7 sm:p-8">
+          <article className="relative overflow-hidden rounded-2xl border border-white/[0.22] bg-[#12161E] p-7 sm:p-8">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C25E2C]/80 to-transparent"

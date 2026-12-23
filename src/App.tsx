@@ -1,13 +1,17 @@
-import { useCallback, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useRef, useState } from 'react';
 import { BentoAndCompareSection } from './components/BentoAndCompareSection';
 import { ClosingCtaAndFooter } from './components/ClosingCtaAndFooter';
 import { HowItWorksSection } from './components/HowItWorksSection';
-import { LegalModal, type LegalTabId } from './components/LegalModal';
+import type { LegalTabId } from './components/LegalModal';
 import { NavbarAndHero } from './components/NavbarAndHero';
 import { PricingAndFaqSection } from './components/PricingAndFaqSection';
 import { ProofStatsSection } from './components/ProofStatsSection';
 import { StickyShowcaseSection } from './components/StickyShowcaseSection';
 import { WorkflowScenariosSection } from './components/WorkflowScenariosSection';
+
+const LegalModal = lazy(() =>
+  import('./components/LegalModal').then((mod) => ({ default: mod.LegalModal })),
+);
 
 export default function App() {
   const [legalOpen, setLegalOpen] = useState(false);
@@ -40,16 +44,20 @@ export default function App() {
         <StickyShowcaseSection />
         <BentoAndCompareSection />
         <WorkflowScenariosSection />
-        <PricingAndFaqSection />
+        <PricingAndFaqSection onOpenLegal={handleOpenLegal} />
         <ClosingCtaAndFooter onOpenLegal={handleOpenLegal} />
       </main>
 
-      <LegalModal
-        isOpen={legalOpen}
-        activeTab={legalTab}
-        onChangeTab={setLegalTab}
-        onClose={handleCloseLegal}
-      />
+      {legalOpen && (
+        <Suspense fallback={null}>
+          <LegalModal
+            isOpen={legalOpen}
+            activeTab={legalTab}
+            onChangeTab={setLegalTab}
+            onClose={handleCloseLegal}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

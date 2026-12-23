@@ -73,21 +73,24 @@ export const StickyShowcaseSection: React.FC = () => {
         {/* STICKY CARD 1: 24/7 AI Receptionist */}
         <article
           data-testid="sticky-card-receptionist"
-          className="lg:sticky lg:top-24 z-10 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.1] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:p-7 lg:min-h-[430px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
+          className="lg:sticky lg:top-24 z-10 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.16] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] sm:p-7 lg:min-h-[450px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
         >
           {/* Left Dusk Visual UI Panel */}
-          <div className="relative overflow-hidden rounded-xl border border-white/[0.1] dusk-fallback-card p-5 lg:col-span-6">
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.18] dusk-fallback-card p-5 lg:col-span-6">
             <img
               src={ASSETS.ctaDusk}
               alt=""
               aria-hidden="true"
+              width={1376}
+              height={768}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right opacity-65"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/55 via-[#0A0D12]/65 to-[#0A0D12]/90"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/60 via-[#0A0D12]/70 to-[#0A0D12]/92"
             />
 
             <div className="relative z-10">
@@ -95,21 +98,23 @@ export const StickyShowcaseSection: React.FC = () => {
               <div
                 role="tablist"
                 aria-label="Sample AI Receptionist scenarios"
-                className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#0A0D12]/80 p-1 border border-white/[0.08]"
+                className="flex flex-wrap items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-[#0A0D12]/90 p-1.5"
               >
                 {RECEPTIONIST_SCENARIOS.map((scenario) => {
                   const selected = scenario.id === activeScenario.id;
                   return (
                     <button
                       key={scenario.id}
+                      id={`receptionist-tab-${scenario.id}`}
                       type="button"
                       role="tab"
                       aria-selected={selected}
+                      aria-controls="receptionist-sample-panel"
                       onClick={() => setActiveScenarioId(scenario.id)}
-                      className={`flex-1 rounded-md px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[34px] rounded-md border px-2.5 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
                         selected
-                          ? 'bg-white text-[#0A0D12]'
-                          : 'text-[#A1A1AA] hover:text-white'
+                          ? 'border-white bg-white text-[#0A0D12]'
+                          : 'border-transparent text-[#D4D4D8] hover:border-white/30 hover:bg-white/[0.08] hover:text-white'
                       }`}
                     >
                       {scenario.label}
@@ -119,29 +124,39 @@ export const StickyShowcaseSection: React.FC = () => {
               </div>
 
               {/* Frosted dark chat card */}
-              <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#0A0D12]/85 p-4 backdrop-blur-md">
-                <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                  <span className="font-medium text-white">24/7 AI Receptionist</span>
+              <div
+                id="receptionist-sample-panel"
+                role="tabpanel"
+                aria-labelledby={`receptionist-tab-${activeScenario.id}`}
+                className="mt-4 flex min-h-[268px] sm:min-h-[396px] flex-col justify-between rounded-xl border border-white/20 bg-[#0A0D12]/90 p-4 backdrop-blur-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#A1A1AA]">
+                    <span className="font-medium text-white">24/7 AI Receptionist</span>
                   <span className="font-mono tabular-nums">{activeScenario.time}</span>
                 </div>
 
-                <div className="mt-3 space-y-2.5">
-                  <div className="rounded-lg bg-white/[0.06] px-3 py-2.5 text-xs leading-relaxed text-[#E4E4E7]">
-                    {activeScenario.visitorQuestion}
-                  </div>
-                  <div className="rounded-lg border border-white/[0.1] bg-[#161B26] px-3 py-2.5 text-xs leading-relaxed text-white">
-                    {activeScenario.aiReply}
+                  <div className="mt-3 space-y-2.5">
+                    <div className="rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-2.5 text-xs leading-relaxed text-[#E4E4E7]">
+                      {activeScenario.visitorQuestion}
+                    </div>
+                    <div className="rounded-lg border border-white/20 bg-[#161B26] px-3 py-2.5 text-xs leading-relaxed text-white">
+                      {activeScenario.aiReply}
+                    </div>
                   </div>
                 </div>
 
                 {/* Warm summary routed to owner */}
-                <div className="mt-3.5 border-t border-white/[0.08] pt-3">
-                  <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.12em] text-[#D4D4D8]">
-                    <span>Owner Summary Ready</span>
-                    <span className="text-[#C25E2C]">{activeScenario.capturedTag}</span>
+                <div className="mt-3.5 border-t border-white/[0.12] pt-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.12em] text-[#E4E4E7]">
+                    <span>Owner SMS Summary</span>
+                    <span className="text-[#E07A48]">{activeScenario.capturedTag}</span>
                   </div>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-[#A1A1AA]">
                     {activeScenario.ownerSummary}
+                  </p>
+                  <p className="mt-2.5 border-t border-white/[0.1] pt-2 font-mono text-[10px] text-[#A1A1AA]">
+                    Interactive Sample — No Live API Call
                   </p>
                 </div>
               </div>
@@ -176,21 +191,24 @@ export const StickyShowcaseSection: React.FC = () => {
         {/* STICKY CARD 2: Lead Pipeline & Two-Way Inbox */}
         <article
           data-testid="sticky-card-pipeline"
-          className="lg:sticky lg:top-32 z-20 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.1] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:p-7 lg:min-h-[430px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
+          className="lg:sticky lg:top-32 z-20 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.16] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] sm:p-7 lg:min-h-[450px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
         >
           {/* Left Dusk Visual Board Mockup */}
-          <div className="relative overflow-hidden rounded-xl border border-white/[0.1] dusk-fallback-card p-5 lg:col-span-6">
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.18] dusk-fallback-card p-5 lg:col-span-6">
             <img
               src={ASSETS.heroDusk}
               alt=""
               aria-hidden="true"
+              width={1376}
+              height={768}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/55 via-[#0A0D12]/70 to-[#0A0D12]/92"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/60 via-[#0A0D12]/72 to-[#0A0D12]/94"
             />
 
             <div className="relative z-10">
@@ -198,21 +216,23 @@ export const StickyShowcaseSection: React.FC = () => {
               <div
                 role="tablist"
                 aria-label="Filter pipeline preview by stage"
-                className="flex flex-wrap items-center gap-1 rounded-lg border border-white/[0.08] bg-[#0A0D12]/80 p-1"
+                className="flex flex-wrap items-center gap-1 rounded-lg border border-white/25 bg-[#0A0D12]/90 p-1"
               >
                 {PIPELINE_STAGES.map((stage) => {
                   const isActive = activeStage === stage;
                   return (
                     <button
                       key={stage}
+                      id={`pipeline-tab-${stage.toLowerCase()}`}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      aria-controls="pipeline-preview-panel"
                       onClick={() => setActiveStage(stage)}
-                      className={`flex-1 rounded-md px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
+                      className={`min-h-[34px] flex-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'bg-white text-[#0A0D12]'
-                          : 'text-[#A1A1AA] hover:text-white'
+                          ? 'border-white bg-white text-[#0A0D12]'
+                          : 'border-transparent text-[#D4D4D8] hover:border-white/30 hover:bg-white/[0.08] hover:text-white'
                       }`}
                     >
                       {stage}
@@ -222,26 +242,31 @@ export const StickyShowcaseSection: React.FC = () => {
               </div>
 
               {/* Stage progress bars */}
-              <div className="mt-4 rounded-xl border border-white/[0.1] bg-[#0A0D12]/85 p-4 backdrop-blur-md">
+              <div
+                id="pipeline-preview-panel"
+                role="tabpanel"
+                aria-labelledby={`pipeline-tab-${activeStage.toLowerCase()}`}
+                className="mt-4 min-h-[208px] rounded-xl border border-white/20 bg-[#0A0D12]/90 p-4 backdrop-blur-md"
+              >
                 <div className="grid grid-cols-4 gap-2">
                   {(['New', 'Quoted', 'Booked', 'Won'] as const).map((stage) => {
                     const highlighted = activeStage === 'All' || activeStage === stage;
                     return (
                       <div key={stage} className="space-y-1.5">
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className={highlighted ? 'text-white font-medium' : 'text-[#71717A]'}>
+                          <span className={highlighted ? 'text-white font-medium' : 'text-[#A1A1AA]'}>
                             {stage}
                           </span>
                           <span className="font-mono tabular-nums text-[#A1A1AA]">
                             {stageCounts[stage]}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.16]">
                           <div
                             className={`h-full rounded-full transition-opacity duration-200 ${
                               highlighted
                                 ? 'bg-gradient-to-r from-[#C25E2C] to-white opacity-100'
-                                : 'bg-white/25 opacity-35'
+                                : 'bg-[#64748B] opacity-55'
                             }`}
                             style={{ width: '100%' }}
                           />
@@ -314,24 +339,27 @@ export const StickyShowcaseSection: React.FC = () => {
         <article
           ref={chartCardRef}
           data-testid="sticky-card-speed-gap"
-          className="lg:sticky lg:top-40 z-30 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.1] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-7 lg:min-h-[430px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
+          className="lg:sticky lg:top-40 z-30 grid grid-cols-1 gap-8 rounded-2xl border border-white/[0.16] bg-[#12161E] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.75)] sm:p-7 lg:min-h-[450px] lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-8"
         >
           {/* Left Animated Speed Comparison Visual */}
-          <div className="relative overflow-hidden rounded-xl border border-white/[0.1] dusk-fallback-card p-5 lg:col-span-6">
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.18] dusk-fallback-card p-5 lg:col-span-6">
             <img
               src={ASSETS.ctaDusk}
               alt=""
               aria-hidden="true"
+              width={1376}
+              height={768}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left opacity-65"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/55 via-[#0A0D12]/70 to-[#0A0D12]/94"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0A0D12]/60 via-[#0A0D12]/72 to-[#0A0D12]/94"
             />
 
-            <div className="relative z-10 rounded-xl border border-white/[0.1] bg-[#0A0D12]/85 p-5 backdrop-blur-md">
+            <div className="relative z-10 rounded-xl border border-white/20 bg-[#0A0D12]/90 p-5 backdrop-blur-md">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
@@ -353,9 +381,9 @@ export const StickyShowcaseSection: React.FC = () => {
                     <span className="text-[#A1A1AA]">24+ hr typical reply</span>
                     <span className="font-mono tabular-nums text-[#A1A1AA]">42 hr avg</span>
                   </div>
-                  <div className="mt-2 h-8 w-full overflow-hidden rounded-lg border border-white/[0.08] bg-white/[0.04] p-1">
+                  <div className="mt-2 h-8 w-full overflow-hidden rounded-lg border border-white/25 bg-white/[0.06] p-1">
                     <div
-                      className="h-full origin-left rounded-md bg-gradient-to-r from-[#334155] to-[#475569] transition-transform duration-1000 ease-out"
+                      className="h-full origin-left rounded-md bg-gradient-to-r from-[#475569] to-[#94A3B8] transition-transform duration-1000 ease-out"
                       style={{
                         transform: chartVisible ? 'scaleX(1)' : 'scaleX(0.08)',
                       }}
@@ -368,9 +396,9 @@ export const StickyShowcaseSection: React.FC = () => {
                     <span className="font-medium text-white">&lt; 60 sec automated reply</span>
                     <span className="font-mono tabular-nums text-white">KCG Add-Ons</span>
                   </div>
-                  <div className="mt-2 h-8 w-full overflow-hidden rounded-lg border border-white/[0.14] bg-white/[0.04] p-1">
+                  <div className="mt-2 h-8 w-full overflow-hidden rounded-lg border border-white/30 bg-white/[0.06] p-1">
                     <div
-                      className="flex h-full w-[18%] min-w-[54px] origin-left items-center justify-center rounded-md bg-gradient-to-r from-[#C25E2C] to-white transition-transform duration-700 ease-out"
+                      className="flex h-full w-[18%] min-w-[54px] origin-left items-center justify-center rounded-md bg-gradient-to-r from-[#E07A48] to-white transition-transform duration-700 ease-out"
                       style={{
                         transform: chartVisible ? 'scaleX(1)' : 'scaleX(0.2)',
                       }}

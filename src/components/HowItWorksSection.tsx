@@ -17,13 +17,16 @@ const FrostedBackdropFrame: React.FC<MiniBackdropProps> = ({
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="relative h-56 w-full overflow-hidden rounded-t-xl border-b border-white/[0.08] dusk-fallback-card">
+    <div className="relative h-56 w-full overflow-hidden rounded-t-xl border-b border-white/[0.14] dusk-fallback-card">
       {!imgError && (
         <img
           src={imageSrc}
           alt=""
           aria-hidden="true"
+          width={1376}
+          height={768}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`absolute inset-0 h-full w-full object-cover ${objectPosition} opacity-75`}
@@ -61,7 +64,7 @@ export const HowItWorksSection: React.FC = () => {
 
       <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
         {/* Card 1: After-Hours Capture */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#12161E]">
+        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
           <FrostedBackdropFrame
             imageSrc={ASSETS.heroDusk}
             objectPosition="object-left"
@@ -93,7 +96,7 @@ export const HowItWorksSection: React.FC = () => {
         </article>
 
         {/* Card 2: Under-60-Sec Reply */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#12161E]">
+        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
           <FrostedBackdropFrame
             imageSrc={ASSETS.ctaDusk}
             objectPosition="object-center"
@@ -129,7 +132,7 @@ export const HowItWorksSection: React.FC = () => {
         </article>
 
         {/* Card 3: Every Quote Tracked */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-[#12161E]">
+        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
           <FrostedBackdropFrame
             imageSrc={ASSETS.heroDusk}
             objectPosition="object-right"

@@ -7,8 +7,15 @@ import {
 } from '../data/showcaseContent';
 import { BASE_KCG_TIERS, toggleFaqSelection } from '../utils/showcaseLogic';
 import { Eyebrow } from './BrandMark';
+import type { LegalTabId } from './LegalModal';
 
-export const PricingAndFaqSection: React.FC = () => {
+interface PricingAndFaqSectionProps {
+  onOpenLegal?: (tab: LegalTabId, triggerEl: HTMLButtonElement | null) => void;
+}
+
+export const PricingAndFaqSection: React.FC<PricingAndFaqSectionProps> = ({
+  onOpenLegal,
+}) => {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
 
   return (
@@ -36,7 +43,7 @@ export const PricingAndFaqSection: React.FC = () => {
             <article
               key={plan.id}
               data-testid={`pricing-card-${plan.id}`}
-              className="flex flex-col justify-between rounded-2xl border border-white/[0.11] bg-[#12161E] p-7 sm:p-8"
+              className="flex flex-col justify-between rounded-2xl border border-white/[0.18] bg-[#12161E] p-7 sm:p-8"
             >
               <div>
                 <h3 className="text-xl font-medium tracking-[-0.02em] text-white">
@@ -88,14 +95,46 @@ export const PricingAndFaqSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Tier pairing caption */}
-        <div className="mx-auto mt-8 max-w-3xl rounded-xl border border-white/[0.08] bg-[#0D1016] px-6 py-4 text-center">
+        {/* Dedicated Tier 3 — Full Local Authority Strip */}
+        <article
+          data-testid="tier-3-authority-strip"
+          className="mx-auto mt-6 max-w-4xl rounded-2xl border border-white/[0.2] bg-[#12161E] p-7 sm:p-8"
+        >
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+            <div className="max-w-xl">
+              <Eyebrow label="HIGH-VOLUME & MULTI-LOCATION" />
+              <h3 className="heading-tight mt-3 text-[1.45rem] font-medium leading-[1.2] text-white sm:text-[1.65rem]">
+                Tier 3 — Full Local Authority
+              </h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#D4D4D8]">
+                Custom multi-location or high-volume website, full automation stack (24/7 AI Receptionist + Lead Pipeline &amp; Two-Way Inbox included), local SEO campaigns, priority support, and Monthly Performance Recap.
+              </p>
+              <p className="mt-4 font-mono text-xs tabular-nums text-white">
+                From $2,995 Founding Setup (standard from $3,995) · From $895/mo
+              </p>
+            </div>
+            <div className="shrink-0">
+              <a
+                href={CONTACT_LINKS.contactSection}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Request a scoping call for Tier 3 — Full Local Authority"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-white/40 bg-white/[0.07] px-6 py-2.5 text-sm font-semibold text-white hover:border-white/65 hover:bg-white/[0.14] transition-colors whitespace-nowrap lg:w-auto"
+              >
+                Request a Scoping Call
+              </a>
+            </div>
+          </div>
+        </article>
+
+        {/* Tier pairing caption + quiet commitment & terms footnote */}
+        <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-white/[0.14] bg-[#0D1016] px-6 py-4 text-center">
           <p className="text-xs leading-relaxed text-[#A1A1AA] sm:text-[13px]">
             Both add-ons are completely optional upgrades that pair cleanly with any KCG Consulting base plan:{' '}
             {BASE_KCG_TIERS.map((tier, idx) => (
               <React.Fragment key={tier.name}>
-                <span className="text-[#E4E4E7] font-medium">{tier.name}</span>{' '}
-                <span className="tabular-nums">
+                <span className="text-white font-medium">{tier.name}</span>{' '}
+                <span className="tabular-nums text-[#D4D4D8]">
                   ({tier.founding} / {tier.monthly})
                 </span>
                 {idx < BASE_KCG_TIERS.length - 1
@@ -107,6 +146,26 @@ export const PricingAndFaqSection: React.FC = () => {
             ))}
           </p>
         </div>
+
+        <p
+          data-testid="pricing-terms-footnote"
+          className="mx-auto mt-4 max-w-3xl text-center text-xs leading-relaxed text-[#A1A1AA]"
+        >
+          6-month initial commitment (month-to-month after with 30-day notice). Interactive AI prompts, responses, and workflow previews are illustrative samples only; final estimates, project scope, and scheduling are confirmed in your written agreement.
+          {onOpenLegal && (
+            <>
+              {' '}
+              <button
+                type="button"
+                onClick={(e) => onOpenLegal('terms', e.currentTarget)}
+                className="text-[#E4E4E7] underline underline-offset-4 hover:text-white transition-colors"
+              >
+                View Terms
+              </button>
+              .
+            </>
+          )}
+        </p>
       </section>
 
       {/* SECTION 9: 2-Column FAQ Accordion */}
@@ -135,7 +194,7 @@ export const PricingAndFaqSection: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-white/[0.09] bg-[#12161E] transition-colors hover:border-white/[0.16]"
+                className="rounded-xl border border-white/[0.18] bg-[#12161E] transition-colors hover:border-white/40"
               >
                 <button
                   id={buttonId}

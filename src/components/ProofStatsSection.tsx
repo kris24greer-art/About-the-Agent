@@ -80,11 +80,11 @@ export const ProofStatsSection: React.FC = () => {
             <article
               key={stat.id}
               data-testid={`stat-card-${stat.id}`}
-              className="flex flex-col justify-between rounded-xl border border-white/[0.09] bg-[#12161E] p-7 sm:p-8"
+              className="flex flex-col justify-between rounded-xl border border-white/[0.14] bg-[#12161E] p-7 sm:p-8"
             >
               <div>
                 <p
-                  className="heading-tight tabular-nums text-[2.65rem] font-medium leading-none text-white sm:text-[3rem]"
+                  className="heading-tight inline-block min-w-[3.5ch] tabular-nums text-[2.65rem] font-medium leading-none text-white sm:text-[3rem]"
                   aria-label={`${stat.target}${stat.suffix}`}
                 >
                   {display}

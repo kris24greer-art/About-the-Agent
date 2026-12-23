@@ -9,6 +9,9 @@
   --color-slate-muted: #A1A1AA;
   --color-dusk-blue: #1E293B;
   --color-copper: #C25E2C;
+  --color-copper-text: #E07A48;
+  --color-border-subtle: rgba(255, 255, 255, 0.14);
+  --color-border-ui: rgba(255, 255, 255, 0.4);
 }
 
 @layer base {
@@ -24,6 +27,11 @@
     background-color: #0A0D12;
     color: #FFFFFF;
     overflow-x: clip;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
   }
 
   *:focus-visible {

@@ -4,12 +4,14 @@ import {
   CLIENT_BUNDLE_PERK,
   PATH1_TRAINING_SPECS,
   PATH2_WEBSITE_AUTOMATION_SPECS,
+  computeLiquidConduitState,
   computeScroll3DTransform,
   easeOutCubic,
   evaluateFitCheck,
   filterLeadsByStage,
   formatStatDisplay,
   formatUsd,
+  getPipelineFunnelMetrics,
   getPipelineStageCounts,
   getSmsDispatchDecision,
   interpolateStatValue,
@@ -203,4 +205,33 @@ test('Path 1 Training, Path 2 Website & Automation, and Client Bundle Perk match
 
   assert.equal(CLIENT_BUNDLE_PERK.sprintDiscount, 250);
   assert.equal(CLIENT_BUNDLE_PERK.smallTeamMonthlyBundled, 149);
+});
+
+test('computeLiquidConduitState fills monotonically from 0 to 1 and ignites stop junctions', () => {
+  const before = computeLiquidConduitState(900, 1600, 900);
+  assert.equal(before.fillProgress, 0);
+  assert.deepEqual(before.ignitedStops, [false, false, false, false]);
+
+  const mid = computeLiquidConduitState(-200, 1600, 900);
+  assert.ok(mid.fillProgress > 0.4 && mid.fillProgress < 0.7);
+  assert.equal(mid.ignitedStops[0], true);
+  assert.equal(mid.ignitedStops[1], true);
+  assert.equal(mid.ignitedStops[3], false);
+
+  const end = computeLiquidConduitState(-1500, 1600, 900);
+  assert.equal(end.fillProgress, 1);
+  assert.deepEqual(end.ignitedStops, [true, true, true, true]);
+});
+
+test('getPipelineFunnelMetrics computes honest proportional widths from real lead counts', () => {
+  const metrics = getPipelineFunnelMetrics({ New: 12, Quoted: 8, Booked: 5, Won: 4 });
+  assert.deepEqual(
+    metrics.map((m) => ({ stage: m.stage, count: m.count, widthPercent: m.widthPercent })),
+    [
+      { stage: 'New', count: 12, widthPercent: 100 },
+      { stage: 'Quoted', count: 8, widthPercent: 67 },
+      { stage: 'Booked', count: 5, widthPercent: 42 },
+      { stage: 'Won', count: 4, widthPercent: 33 },
+    ],
+  );
 });

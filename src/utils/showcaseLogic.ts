@@ -282,6 +282,52 @@ export function computeScroll3DTransform(normalizedOffset: number): {
   return { rotateXDeg, translateZPx, scale };
 }
 
+export interface LiquidConduitState {
+  fillProgress: number;
+  ignitedStops: readonly boolean[];
+}
+
+export const DEFAULT_STOP_THRESHOLDS = [0.06, 0.34, 0.62, 0.88] as const;
+
+/**
+ * Maps container scroll position inside the viewport to a clamped 0..1 liquid fill ratio
+ * and determines which junction rings have been ignited by the flowing liquid column.
+ */
+export function computeLiquidConduitState(
+  containerTop: number,
+  containerHeight: number,
+  viewportHeight: number,
+  thresholds: readonly number[] = DEFAULT_STOP_THRESHOLDS,
+): LiquidConduitState {
+  const safeHeight = Math.max(containerHeight, 1);
+  const triggerLine = viewportHeight * 0.56;
+  const raw = (triggerLine - containerTop) / (safeHeight * 0.86);
+  const fillProgress = Math.max(0, Math.min(1, Number(raw.toFixed(4))));
+  const ignitedStops = thresholds.map((threshold) => fillProgress >= threshold);
+  return { fillProgress, ignitedStops };
+}
+
+export interface FunnelStageMetric {
+  stage: Exclude<PipelineStage, 'All'>;
+  count: number;
+  widthPercent: number;
+}
+
+/**
+ * Computes honest proportional bar widths strictly from real lead counts.
+ */
+export function getPipelineFunnelMetrics(
+  counts: Record<Exclude<PipelineStage, 'All'>, number>,
+): FunnelStageMetric[] {
+  const stages: readonly Exclude<PipelineStage, 'All'>[] = ['New', 'Quoted', 'Booked', 'Won'];
+  const maxCount = Math.max(1, ...stages.map((s) => counts[s]));
+  return stages.map((stage) => ({
+    stage,
+    count: counts[stage],
+    widthPercent: Math.round((counts[stage] / maxCount) * 100),
+  }));
+}
+
 export interface ContactCheckFormValues {
   name: string;
   businessAndTeam: string;

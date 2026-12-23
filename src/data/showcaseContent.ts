@@ -183,22 +183,22 @@ export const PATH1_SPRINT_MILESTONES = [
 export const PATH1_RETAINER_NODES = [
   {
     step: '01',
-    title: 'Monthly 1-Hr Zoom',
+    title: '1-Hr Monthly Zoom',
     detail: 'Whole team for 1–5 staff; Managers + AI Champions + full recording & recap for 6+.',
   },
   {
     step: '02',
-    title: '1-Page AI Updates Brief',
+    title: 'Monthly AI Brief',
     detail: 'Only what changed this month that matters for local businesses—skip the daily noise.',
   },
   {
     step: '03',
-    title: '1–2 New or Tuned Workflows',
+    title: '1–2 New Workflows',
     detail: 'Fresh templates, prompt upgrades, and office checklists built around real jobs.',
   },
   {
     step: '04',
-    title: '"Before You Buy" Veto Power',
+    title: 'Before-You-Buy Veto',
     detail: 'Text or email Kris before signing any software pitch so you never pay for hype.',
   },
 ] as const;
@@ -218,14 +218,50 @@ export const PATH1_SKIP_ITEMS = [
   },
 ] as const;
 
-/* ================= PATH 2 (ALPINE BLUE) VISUAL DATA ================= */
+/* ================= PATH 2 VISUAL DATA ================= */
 
-export const PATH2_DECAY_POINTS = [
-  { label: '< 1 min', odds: 100, note: 'Instant Lead Reply window' },
-  { label: '5 min', odds: 78, note: '21× higher qualify odds vs. 30 min' },
-  { label: '30 min', odds: 21, note: 'Caller is already dialing shop #2' },
-  { label: '42-hr avg', odds: 5, note: 'Typical SMB web lead reply lag' },
-] as const;
+export interface ResponseComparisonBar {
+  id: string;
+  label: string;
+  metricBadge: string;
+  barPercent: number;
+  tone: 'emerald' | 'alpine' | 'coral';
+  note: string;
+}
+
+export const PATH2_RESPONSE_BARS: readonly ResponseComparisonBar[] = [
+  {
+    id: 'instant-reply',
+    label: 'Under 1 Min — Instant Lead Reply (KCG Tier 2)',
+    metricBadge: '< 1 min',
+    barPercent: 100,
+    tone: 'emerald',
+    note: 'Plain-English SMS & email confirmation sent automatically while you stay on the job.',
+  },
+  {
+    id: 'live-calls',
+    label: '56% — Calls Answered Live (Invoca 2026)',
+    metricBadge: '56% live',
+    barPercent: 56,
+    tone: 'alpine',
+    note: '44% of inbound local business calls go unanswered during busy workdays.',
+  },
+  {
+    id: 'avg-web-reply',
+    label: '42 Hours — Average Company Web Reply (HBR)',
+    metricBadge: '42 hrs lag',
+    barPercent: 18,
+    tone: 'coral',
+    note: 'Waiting nearly two days hands warm local quotes straight to the first shop that replies.',
+  },
+];
+
+export const PIPELINE_FUNNEL_SAMPLE_COUNTS = {
+  New: 12,
+  Quoted: 8,
+  Booked: 5,
+  Won: 4,
+} as const;
 
 export interface InstantReplyScenario {
   id: string;
@@ -424,7 +460,7 @@ export const PATH1_PRICING_TIERS: readonly Path1PricingTier[] = [
     features: [
       '1-Week AI Launch Sprint (Day 1 Audit · Day 3 90-min Live Workshop · Day 5 Playbook)',
       'Monthly 1-hr whole-team Zoom session',
-      '1-page monthly "What Actually Matters in AI" brief',
+      'Monthly AI Brief covering only practical small-business updates',
       '1 new or tuned team workflow every month',
       '"Before You Buy" text/email veto power on software pitches',
     ],
@@ -569,7 +605,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: 'launch-sprint-schedule',
     question: 'What actually happens during the 1-Week AI Launch Sprint?',
     answer:
-      'Three focused live sessions across 5 business days (~4–5 hours total so crews never lose full workdays): Day 1 is a 60-minute Owner Audit, Day 3 is a 90-minute live hands-on team workshop using your real estimates, PDFs, and replies, and Day 5 wraps with a 60-minute Q&A plus your custom Company Prompt Playbook.',
+      'Three focused live sessions across 5 business days (~3.5–4 live hours across 5 days so crews never lose full workdays): Day 1 is a 60-minute Owner Audit, Day 3 is a 90-minute live hands-on team workshop using your real estimates, PDFs, and replies, and Day 5 wraps with a 60-minute Q&A plus your custom Company Prompt Playbook.',
   },
   {
     id: 'monthly-zoom-call',

@@ -25,14 +25,14 @@ export const WorkflowScenariosSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Legend */}
+        {/* Legend — exact color match to bar fills */}
         <div className="mt-7 flex flex-wrap items-center gap-5 text-xs font-semibold text-[#D4D4D8]">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#E07A48]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#F87171]" aria-hidden="true" />
             <span>Admin, Estimates &amp; Call-Chasing</span>
           </span>
           <span className="inline-flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#38BDF8]" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#34D399]" aria-hidden="true" />
             <span>Billable / Customer-Facing Hours</span>
           </span>
         </div>
@@ -73,9 +73,9 @@ export const WorkflowScenariosSection: React.FC = () => {
                       <div className="mb-1.5 flex items-center justify-between text-xs">
                         <span className="font-semibold text-[#A1A1AA]">Before</span>
                         <span className="tabular-nums text-[#D4D4D8]">
-                          <strong className="text-[#E07A48]">{scenario.beforeAdminHrs}h</strong>{' '}
+                          <strong className="text-[#FCA5A5]">{scenario.beforeAdminHrs}h</strong>{' '}
                           admin ·{' '}
-                          <strong className="text-[#38BDF8]">{scenario.beforeBillableHrs}h</strong>{' '}
+                          <strong className="text-[#34D399]">{scenario.beforeBillableHrs}h</strong>{' '}
                           billable
                         </span>
                       </div>
@@ -85,11 +85,11 @@ export const WorkflowScenariosSection: React.FC = () => {
                         aria-label={`Before: ${scenario.beforeAdminHrs} admin hours and ${scenario.beforeBillableHrs} billable hours`}
                       >
                         <div
-                          className="h-full bg-[#E07A48]"
+                          className="h-full bg-[#F87171]"
                           style={{ width: `${beforeAdminPct}%` }}
                         />
                         <div
-                          className="h-full bg-[#38BDF8]/70"
+                          className="h-full bg-[#34D399]"
                           style={{ width: `${beforeBillablePct}%` }}
                         />
                       </div>
@@ -100,9 +100,9 @@ export const WorkflowScenariosSection: React.FC = () => {
                       <div className="mb-1.5 flex items-center justify-between text-xs">
                         <span className="font-semibold text-white">After</span>
                         <span className="tabular-nums text-white">
-                          <strong className="text-[#E07A48]">{scenario.afterAdminHrs}h</strong>{' '}
+                          <strong className="text-[#FCA5A5]">{scenario.afterAdminHrs}h</strong>{' '}
                           admin ·{' '}
-                          <strong className="text-[#38BDF8]">{scenario.afterBillableHrs}h</strong>{' '}
+                          <strong className="text-[#34D399]">{scenario.afterBillableHrs}h</strong>{' '}
                           billable
                         </span>
                       </div>
@@ -112,11 +112,11 @@ export const WorkflowScenariosSection: React.FC = () => {
                         aria-label={`After: ${scenario.afterAdminHrs} admin hours and ${scenario.afterBillableHrs} billable hours`}
                       >
                         <div
-                          className="h-full bg-[#C25E2C]"
+                          className="h-full bg-[#F87171]"
                           style={{ width: `${afterAdminPct}%` }}
                         />
                         <div
-                          className="h-full bg-[#38BDF8]"
+                          className="h-full bg-[#34D399]"
                           style={{ width: `${afterBillablePct}%` }}
                         />
                       </div>

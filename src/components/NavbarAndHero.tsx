@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Globe, Menu, Users, X } from 'lucide-react';
 import { ASSETS, CONTACT_LINKS } from '../data/showcaseContent';
+import type { GuidePathId } from '../utils/showcaseLogic';
 import { BrandMark, Eyebrow } from './BrandMark';
+import { HeroCanvas3D } from './HeroCanvas3D';
 
 const NAV_LINKS = [
   { label: 'The Data', href: '#the-data' },
@@ -10,7 +12,12 @@ const NAV_LINKS = [
   { label: 'FAQ', href: '#faq' },
 ] as const;
 
-export const NavbarAndHero: React.FC = () => {
+interface NavbarAndHeroProps {
+  activePath: GuidePathId;
+  onSelectPath: (path: GuidePathId, scrollTargetId?: 'choose-path' | 'path-journey') => void;
+}
+
+export const NavbarAndHero: React.FC<NavbarAndHeroProps> = ({ activePath, onSelectPath }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -39,8 +46,8 @@ export const NavbarAndHero: React.FC = () => {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
           isScrolled || mobileMenuOpen
-            ? 'border-b border-white/[0.12] bg-[#0A0D12]/90 backdrop-blur-md'
-            : 'border-b border-transparent bg-gradient-to-b from-[#0A0D12]/80 to-transparent'
+            ? 'border-b border-white/[0.12] bg-[#0A0D12]/95'
+            : 'border-b border-transparent bg-gradient-to-b from-[#0A0D12]/85 to-transparent'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -102,7 +109,7 @@ export const NavbarAndHero: React.FC = () => {
           <nav
             id="mobile-nav-drawer"
             aria-label="Mobile navigation"
-            className="border-t border-white/[0.12] bg-[#0A0D12]/98 px-4 pb-6 pt-4 md:hidden"
+            className="border-t border-white/[0.12] bg-[#0A0D12] px-4 pb-6 pt-4 md:hidden"
           >
             <div className="flex flex-col gap-2">
               {NAV_LINKS.map((link) => (
@@ -140,35 +147,48 @@ export const NavbarAndHero: React.FC = () => {
 
       <section
         id="top"
-        className="dusk-fallback-hero relative flex min-h-[90vh] items-center overflow-hidden pt-20 pb-16 sm:pt-24 sm:pb-20"
+        className="dusk-fallback-hero relative flex min-h-[90vh] select-none cursor-grab items-center overflow-hidden pt-20 pb-16 active:cursor-grabbing sm:pt-24 sm:pb-20"
       >
         {/* UHD Pacific Northwest dusk ridge backdrop */}
         <img
           src={ASSETS.heroDusk}
           alt="Dusk mountain ridge across the Pacific Northwest sky fading into deep obsidian"
           fetchPriority="high"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
         />
 
-        {/* Dual-path atmospheric dusk vignette */}
+        {/* Deep vignette shadow layer blending backdrop with WebGL 3D depth */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(55% 48% at 20% 24%, rgba(194,94,44,0.22) 0%, transparent 70%), radial-gradient(52% 46% at 82% 28%, rgba(37,99,235,0.22) 0%, transparent 72%), linear-gradient(180deg, rgba(10,13,18,0.52) 0%, rgba(10,13,18,0.68) 62%, #0A0D12 100%)',
+              'radial-gradient(54% 48% at 18% 26%, rgba(194,94,44,0.22) 0%, transparent 72%), radial-gradient(50% 46% at 84% 28%, rgba(37,99,235,0.22) 0%, transparent 72%), linear-gradient(180deg, rgba(10,13,18,0.52) 0%, rgba(10,13,18,0.62) 64%, #0A0D12 100%)',
+          }}
+        />
+
+        {/* Hyper-realistic interactive 3D WebGL sculpture (graceful static fallback on reduced motion / no WebGL) */}
+        <HeroCanvas3D className="opacity-95" />
+
+        {/* Left text legibility shadow gradient over canvas */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, rgba(10,13,18,0.84) 0%, rgba(10,13,18,0.52) 48%, rgba(10,13,18,0.08) 100%)',
           }}
         />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
+          <div className="max-w-2xl">
             <Eyebrow>Southern Oregon Practical AI Field Guide</Eyebrow>
 
-            <h1 className="heading-tight mt-5 text-4xl font-bold text-white sm:text-5xl lg:text-[3.65rem] lg:leading-[1.06]">
+            <h1 className="heading-tight mt-5 text-4xl font-bold text-white sm:text-5xl lg:text-[3.55rem] lg:leading-[1.06]">
               See what AI actually does for a small business—and what you can safely skip.
             </h1>
 
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#D4D4D8] sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#D4D4D8] sm:text-lg">
               Real cited data, visual breakdowns, and two clear paths—whether you want to train your
               team on AI today or have KCG build your website and automated lead system.
             </p>
@@ -184,50 +204,60 @@ export const NavbarAndHero: React.FC = () => {
               </a>
               <a
                 href="#the-data"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-[#0A0D12]/65 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-[#12161E]/85"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-[#0A0D12]/85 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white/50 hover:bg-[#12161E]"
               >
                 <span>Explore the Data</span>
                 <ArrowDown className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
-            {/* Subtle dual-path visual preview bar */}
-            <div className="mt-12 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
-              <a
-                href="#choose-path"
-                className="group flex items-center gap-3 rounded-xl border border-[#C25E2C]/35 bg-[#12161E]/75 px-4 py-3 backdrop-blur-sm transition-colors hover:border-[#E07A48]/70"
+            {/* Interactive Hero Path Preview Cards — wired to select path & scroll to #choose-path */}
+            <div className="mt-11 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => onSelectPath('path1', 'choose-path')}
+                aria-pressed={activePath === 'path1'}
+                className={`group flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                  activePath === 'path1'
+                    ? 'border-[#E07A48] bg-[#161A24]/92'
+                    : 'border-[#C25E2C]/40 bg-[#12161E]/88 hover:border-[#E07A48]/80'
+                }`}
               >
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E07A48] shadow-[0_0_10px_rgba(224,122,72,0.8)]"
-                  aria-hidden="true"
-                />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E07A48]/40 bg-[#1B1310] text-[#E07A48]">
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-semibold text-[#E07A48]">
-                    Path 1 · Ember Copper
+                  <span className="block text-xs font-bold text-[#E07A48]">
+                    Path 1 · AI Team Training
                   </span>
                   <span className="block truncate text-xs text-[#D4D4D8]">
-                    AI Team Training &amp; Monthly Advisory
+                    Paid business AI &amp; monthly advisory
                   </span>
                 </span>
-              </a>
+              </button>
 
-              <a
-                href="#choose-path"
-                className="group flex items-center gap-3 rounded-xl border border-[#38BDF8]/35 bg-[#12161E]/75 px-4 py-3 backdrop-blur-sm transition-colors hover:border-[#38BDF8]/70"
+              <button
+                type="button"
+                onClick={() => onSelectPath('path2', 'choose-path')}
+                aria-pressed={activePath === 'path2'}
+                className={`group flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-colors ${
+                  activePath === 'path2'
+                    ? 'border-[#38BDF8] bg-[#141A26]/92'
+                    : 'border-[#38BDF8]/40 bg-[#12161E]/88 hover:border-[#38BDF8]/80'
+                }`}
               >
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.8)]"
-                  aria-hidden="true"
-                />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#38BDF8]/40 bg-[#0D1A2B] text-[#38BDF8]">
+                  <Globe className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-semibold text-[#38BDF8]">
-                    Path 2 · Alpine Blue
+                  <span className="block text-xs font-bold text-[#38BDF8]">
+                    Path 2 · Websites &amp; Automation
                   </span>
                   <span className="block truncate text-xs text-[#D4D4D8]">
-                    Done-For-You Websites &amp; Automation
+                    Instant lead reply &amp; visual funnel
                   </span>
                 </span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

@@ -346,17 +346,17 @@ export const ProofStatsSection: React.FC = () => {
                   </div>
                   <div className="flex h-2.5 overflow-hidden rounded-full bg-white/10">
                     <div
-                      className="h-full bg-[#38BDF8]"
+                      className="h-full bg-[#34D399]"
                       style={{ width: `${56 * progress}%` }}
                     />
                     <div
-                      className="h-full bg-[#C25E2C]"
+                      className="h-full bg-[#F87171]"
                       style={{ width: `${44 * progress}%` }}
                     />
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                    <span>56% live</span>
-                    <span className="text-[#E07A48]">44% missed</span>
+                  <div className="mt-1 flex items-center justify-between text-[11px] font-medium">
+                    <span className="text-[#34D399]">56% live</span>
+                    <span className="text-[#FCA5A5]">44% missed</span>
                   </div>
                 </div>
 

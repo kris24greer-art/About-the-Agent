@@ -3,9 +3,9 @@ import {
   Check,
   ChevronDown,
   ExternalLink,
-  Flame,
   Gift,
-  Snowflake,
+  Globe,
+  Users,
 } from 'lucide-react';
 import {
   FAQ_ITEMS,
@@ -69,7 +69,7 @@ export const PricingAndFaqSection: React.FC<PricingAndFaqSectionProps> = ({
                     : 'text-[#D4D4D8] hover:text-white'
                 }`}
               >
-                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Path 1: AI Team Training</span>
               </button>
               <button
@@ -83,7 +83,7 @@ export const PricingAndFaqSection: React.FC<PricingAndFaqSectionProps> = ({
                     : 'text-[#D4D4D8] hover:text-white'
                 }`}
               >
-                <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Path 2: Websites &amp; Automation</span>
               </button>
             </div>

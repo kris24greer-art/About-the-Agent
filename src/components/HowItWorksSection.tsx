@@ -5,9 +5,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Flame,
+  Globe,
   SlidersHorizontal,
-  Snowflake,
   Users,
   Wrench,
   Zap,
@@ -196,9 +195,9 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                     }`}
                   >
                     {fitResult.recommendedPath === 'path1' ? (
-                      <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Users className="h-3.5 w-3.5" aria-hidden="true" />
                     ) : (
-                      <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                     <span>Recommended: {fitResult.recommendedPathTitle}</span>
                   </span>
@@ -225,10 +224,10 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
 
               <div className="mt-5 grid grid-cols-1 gap-4 border-t border-white/[0.1] pt-4 md:grid-cols-2">
                 <div>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#34D399]">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34D399]/35 bg-[#34D399]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#34D399]">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Use Right Now</span>
-                  </p>
+                  </span>
                   <ul className="mt-2.5 space-y-2">
                     {fitResult.useRightNow.map((item) => (
                       <li
@@ -243,10 +242,10 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                 </div>
 
                 <div>
-                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[#E07A48]">
-                    <Ban className="h-4 w-4" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F87171]/35 bg-[#F87171]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FCA5A5]">
+                    <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Skip For Now</span>
-                  </p>
+                  </span>
                   <ul className="mt-2.5 space-y-2">
                     {fitResult.skipForNow.map((item) => (
                       <li
@@ -319,8 +318,8 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#E07A48]">
-                  <Flame className="h-4 w-4" aria-hidden="true" />
-                  <span>Path 1 · Ember Copper</span>
+                  <Users className="h-4 w-4" aria-hidden="true" />
+                  <span>Path 1 · AI Team Training</span>
                 </span>
                 {activePath === 'path1' && (
                   <span className="rounded-md bg-[#B35224] px-2.5 py-1 text-[11px] font-semibold text-white">
@@ -363,7 +362,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
             </div>
           </button>
 
-          {/* Path 2 Card — Alpine Blue */}
+          {/* Path 2 Card */}
           <button
             type="button"
             onClick={() => onSelectPath('path2', true)}
@@ -377,8 +376,8 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
-                  <Snowflake className="h-4 w-4" aria-hidden="true" />
-                  <span>Path 2 · Alpine Blue</span>
+                  <Globe className="h-4 w-4" aria-hidden="true" />
+                  <span>Path 2 · Websites &amp; Automation</span>
                 </span>
                 {activePath === 'path2' && (
                   <span className="rounded-md bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white">
@@ -407,7 +406,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
                 </div>
                 <div>
                   <span className="block font-bold text-white">Voice Bots OFF</span>
-                  <span className="text-[#A1A1AA]">Human-first UX</span>
+                  <span className="text-[#A1A1AA]">Built for real people</span>
                 </div>
               </div>
             </div>

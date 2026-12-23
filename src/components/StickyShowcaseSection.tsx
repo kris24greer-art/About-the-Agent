@@ -1,30 +1,42 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
+  BarChart3,
+  Bot,
   CalendarClock,
   CheckCircle2,
-  Flame,
+  FileInput,
+  FileText,
+  Globe,
+  Layers,
   Lock,
   MessageSquareText,
   PhoneMissed,
+  Search,
   ShieldAlert,
   ShieldCheck,
-  Snowflake,
   Sparkles,
   Star,
+  Users,
+  Video,
+  Workflow,
 } from 'lucide-react';
 import {
   INSTANT_REPLY_SCENARIOS,
   PATH1_RETAINER_NODES,
   PATH1_ROLE_PRODUCTIVITY,
   PATH1_SPRINT_MILESTONES,
-  PATH2_DECAY_POINTS,
   PATH2_HUB_SPOKES,
+  PATH2_RESPONSE_BARS,
   PIPELINE_DEMO_LEADS,
+  PIPELINE_FUNNEL_SAMPLE_COUNTS,
 } from '../data/showcaseContent';
 import {
-  computeScroll3DTransform,
+  DEFAULT_STOP_THRESHOLDS,
+  computeLiquidConduitState,
   filterLeadsByStage,
+  getPipelineFunnelMetrics,
   getPipelineStageCounts,
   type GuidePathId,
   type PipelineStage,
@@ -36,80 +48,70 @@ interface StickyShowcaseSectionProps {
   onSelectPath: (path: GuidePathId) => void;
 }
 
-interface Scroll3DCardProps {
+interface LiquidStopCardProps {
   stepNumber: string;
   accent: 'copper' | 'alpine';
+  ignited: boolean;
+  reducedMotion: boolean;
   children: React.ReactNode;
 }
 
-const Scroll3DCard: React.FC<Scroll3DCardProps> = ({ stepNumber, accent, children }) => {
-  const outerRef = useRef<HTMLDivElement | null>(null);
-  const [transformStyle, setTransformStyle] = useState<string>('none');
+const LiquidStopCard: React.FC<LiquidStopCardProps> = ({
+  stepNumber,
+  accent,
+  ignited,
+  reducedMotion,
+  children,
+}) => {
+  const isCopper = accent === 'copper';
 
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setTransformStyle('none');
-      return;
-    }
+  const ringClass = ignited
+    ? isCopper
+      ? 'border-[#FDBA74] bg-[#26140C] text-[#FDBA74] shadow-[0_0_22px_rgba(224,122,72,0.75),inset_0_0_8px_rgba(253,186,116,0.35)]'
+      : 'border-[#7DD3FC] bg-[#0B1F38] text-[#7DD3FC] shadow-[0_0_22px_rgba(56,189,248,0.75),inset_0_0_8px_rgba(125,211,252,0.35)]'
+    : 'border-white/25 bg-[#0A0D12] text-[#A1A1AA] shadow-[inset_0_0_8px_rgba(0,0,0,0.85)]';
 
-    let rafId = 0;
+  const cardBorder = ignited
+    ? isCopper
+      ? 'border-[#E07A48]/55 shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_32px_rgba(194,94,44,0.14)]'
+      : 'border-[#38BDF8]/55 shadow-[0_24px_60px_rgba(0,0,0,0.55),0_0_32px_rgba(56,189,248,0.14)]'
+    : 'border-white/[0.11] shadow-xl';
 
-    const update = () => {
-      rafId = 0;
-      const el = outerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const viewportCenter = window.innerHeight * 0.5;
-      const cardCenter = rect.top + rect.height * 0.5;
-      const normalized = (cardCenter - viewportCenter) / Math.max(window.innerHeight * 0.75, 1);
-      const { rotateXDeg, translateZPx, scale } = computeScroll3DTransform(normalized);
-      setTransformStyle(
-        `rotateX(${rotateXDeg}deg) translateZ(${translateZPx}px) scale(${scale})`,
-      );
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  const badgeClass =
-    accent === 'copper'
-      ? 'border-[#E07A48]/50 bg-[#1B1310] text-[#E07A48]'
-      : 'border-[#38BDF8]/50 bg-[#0D1A2B] text-[#38BDF8]';
-
-  const borderHover =
-    accent === 'copper'
-      ? 'border-[#C25E2C]/35 hover:border-[#E07A48]/60'
-      : 'border-[#38BDF8]/30 hover:border-[#38BDF8]/60';
+  const transformValue = reducedMotion
+    ? 'none'
+    : ignited
+      ? 'rotateX(0deg) translateZ(0px) scale(1)'
+      : 'rotateX(3deg) translateZ(-26px) scale(0.975)';
 
   return (
-    <div ref={outerRef} className="perspective-stage relative pl-0 md:pl-14">
-      {/* Node marker along vertical 3D track */}
+    <div className="perspective-stage relative z-20 pl-0 md:pl-20">
+      {/* Frosted glass junction ring mounted along the vertical glass tube */}
       <div
         aria-hidden="true"
-        className={`hidden md:flex absolute left-0 top-8 h-9 w-9 items-center justify-center rounded-full border text-xs font-bold tabular-nums ${badgeClass}`}
+        data-ignited={ignited ? 'true' : 'false'}
+        className={`hidden md:flex absolute left-[6px] top-8 z-20 h-11 w-11 items-center justify-center rounded-full border-2 text-xs font-extrabold tabular-nums transition-all duration-500 ${ringClass}`}
       >
         {stepNumber}
       </div>
 
+      {/* Horizontal glass branch connector from junction node to card */}
       <div
-        className={`scroll-3d-card rounded-2xl border bg-[#12161E] p-6 shadow-xl sm:p-8 ${borderHover}`}
-        style={{ transform: transformStyle }}
+        aria-hidden="true"
+        className={`hidden md:block absolute left-[50px] top-[53px] h-[2px] w-7 transition-all duration-500 ${
+          ignited
+            ? isCopper
+              ? 'bg-gradient-to-r from-[#FDBA74] to-[#C25E2C]/30 opacity-100'
+              : 'bg-gradient-to-r from-[#7DD3FC] to-[#2563EB]/30 opacity-100'
+            : 'bg-white/15 opacity-50'
+        }`}
+      />
+
+      <div
+        className={`scroll-3d-card rounded-2xl border bg-[#12161E] p-6 transition-all duration-500 sm:p-8 ${cardBorder}`}
+        style={{
+          transform: transformValue,
+          opacity: reducedMotion || ignited ? 1 : 0.78,
+        }}
       >
         {children}
       </div>
@@ -119,15 +121,87 @@ const Scroll3DCard: React.FC<Scroll3DCardProps> = ({ stepNumber, accent, childre
 
 const PIPELINE_STAGES: readonly PipelineStage[] = ['All', 'New', 'Quoted', 'Booked', 'Won'];
 
+const RETAINER_ICONS = [Video, FileText, Workflow, ShieldCheck] as const;
+
+const HUB_SPOKE_ICONS = {
+  site: Globe,
+  ops: Layers,
+  sop: Bot,
+  intake: FileInput,
+  seo: Search,
+  kpi: BarChart3,
+} as const;
+
 export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
   activePath,
   onSelectPath,
 }) => {
+  const trackContainerRef = useRef<HTMLDivElement | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [conduitState, setConduitState] = useState<{
+    fillProgress: number;
+    ignitedStops: readonly boolean[];
+  }>({
+    fillProgress: 0.14,
+    ignitedStops: [true, false, false, false],
+  });
+
   const [selectedRoleId, setSelectedRoleId] = useState<'owner' | 'office-admin' | 'field-tech'>(
     'owner',
   );
   const [selectedReplyId, setSelectedReplyId] = useState<string>(INSTANT_REPLY_SCENARIOS[0].id);
   const [selectedStage, setSelectedStage] = useState<PipelineStage>('All');
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setReducedMotion(prefersReduced);
+
+    if (prefersReduced) {
+      setConduitState({ fillProgress: 1, ignitedStops: [true, true, true, true] });
+      return;
+    }
+
+    let rafId = 0;
+
+    const measure = () => {
+      rafId = 0;
+      const el = trackContainerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const next = computeLiquidConduitState(
+        rect.top,
+        rect.height,
+        window.innerHeight,
+        DEFAULT_STOP_THRESHOLDS,
+      );
+      setConduitState((prev) => {
+        if (
+          Math.abs(prev.fillProgress - next.fillProgress) < 0.002 &&
+          prev.ignitedStops.every((flag, idx) => flag === next.ignitedStops[idx])
+        ) {
+          return prev;
+        }
+        return next;
+      });
+    };
+
+    const scheduleMeasure = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(measure);
+      }
+    };
+
+    measure();
+    window.addEventListener('scroll', scheduleMeasure, { passive: true });
+    window.addEventListener('resize', scheduleMeasure, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', scheduleMeasure);
+      window.removeEventListener('resize', scheduleMeasure);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [activePath]);
 
   const activeRole =
     PATH1_ROLE_PRODUCTIVITY.find((role) => role.id === selectedRoleId) ??
@@ -136,9 +210,22 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
     INSTANT_REPLY_SCENARIOS.find((item) => item.id === selectedReplyId) ??
     INSTANT_REPLY_SCENARIOS[0];
   const filteredLeads = filterLeadsByStage(PIPELINE_DEMO_LEADS, selectedStage);
-  const stageCounts = getPipelineStageCounts(PIPELINE_DEMO_LEADS);
+  const sampleInboxCounts = getPipelineStageCounts(PIPELINE_DEMO_LEADS);
+  const funnelMetrics = useMemo(
+    () => getPipelineFunnelMetrics(PIPELINE_FUNNEL_SAMPLE_COUNTS),
+    [],
+  );
 
   const isPath1 = activePath === 'path1';
+  const liquidHeightPct = Math.max(4, Math.min(100, Math.round(conduitState.fillProgress * 1000) / 10));
+
+  const liquidGradient = isPath1
+    ? 'linear-gradient(180deg, #8F3714 0%, #C25E2C 52%, #E07A48 86%, #FDBA74 100%)'
+    : 'linear-gradient(180deg, #1E3A8A 0%, #2563EB 52%, #38BDF8 86%, #BAE6FD 100%)';
+
+  const liquidGlowShadow = isPath1
+    ? '0 0 18px rgba(224,122,72,0.55)'
+    : '0 0 18px rgba(56,189,248,0.55)';
 
   return (
     <section
@@ -163,8 +250,8 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
           <div className="max-w-2xl">
             <Eyebrow accent={isPath1 ? 'copper' : 'alpine'}>
               {isPath1
-                ? 'Path 1 · Ember Copper Roadmap'
-                : 'Path 2 · Alpine Blue Roadmap'}
+                ? 'Path 1 · AI Team Training Roadmap'
+                : 'Path 2 · Websites & Automation Roadmap'}
             </Eyebrow>
             <h2
               id="path-journey-heading"
@@ -176,7 +263,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#A1A1AA]">
               {isPath1
-                ? 'Keep your current site. Four clear visual steps take your crew from risky free logins to private business AI habits and a monthly local advisor.'
+                ? 'Keep your current site. Four clear steps take your crew from risky free logins to private business AI habits and a monthly local advisor.'
                 : 'Four connected systems stop missed calls from leaking to competitors, revive untouched quotes, and keep your crew focused on billable jobs.'}
             </p>
           </div>
@@ -192,13 +279,11 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
               aria-selected={isPath1}
               onClick={() => onSelectPath('path1')}
               className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
-                isPath1
-                  ? 'bg-[#B35224] text-white'
-                  : 'text-[#D4D4D8] hover:text-white'
+                isPath1 ? 'bg-[#B35224] text-white' : 'text-[#D4D4D8] hover:text-white'
               }`}
             >
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Path 1: Team Training</span>
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Path 1: AI Team Training</span>
             </button>
             <button
               type="button"
@@ -206,34 +291,92 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
               aria-selected={!isPath1}
               onClick={() => onSelectPath('path2')}
               className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors ${
-                !isPath1
-                  ? 'bg-[#2563EB] text-white'
-                  : 'text-[#D4D4D8] hover:text-white'
+                !isPath1 ? 'bg-[#2563EB] text-white' : 'text-[#D4D4D8] hover:text-white'
               }`}
             >
-              <Snowflake className="h-3.5 w-3.5" aria-hidden="true" />
+              <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Path 2: Websites &amp; Auto</span>
             </button>
           </div>
         </div>
 
-        {/* Glowing Vertical 3D Track + Stops */}
-        <div className="relative mt-12">
+        {/* Mobile compact liquid progress bar */}
+        <div className="mt-6 md:hidden" aria-hidden="true">
+          <div className="glass-conduit-tube relative h-3 w-full overflow-hidden rounded-full">
+            <div
+              className="h-full rounded-full transition-all duration-150"
+              style={{
+                width: `${liquidHeightPct}%`,
+                background: isPath1
+                  ? 'linear-gradient(90deg, #9A3F18 0%, #E07A48 80%, #FDBA74 100%)'
+                  : 'linear-gradient(90deg, #1D4ED8 0%, #38BDF8 80%, #BAE6FD 100%)',
+                boxShadow: liquidGlowShadow,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Scroll-Driven 3D Translucent Glass Tube + Stops */}
+        <div ref={trackContainerRef} className="relative mt-8 md:mt-12">
+          {/* Vertical 3D Frosted Glass Conduit (desktop spine) */}
           <div
             aria-hidden="true"
-            className="hidden md:block absolute bottom-8 left-[17px] top-8 w-[2px]"
-            style={{
-              background: isPath1
-                ? 'linear-gradient(180deg, #E07A48 0%, rgba(194,94,44,0.45) 60%, rgba(194,94,44,0.12) 100%)'
-                : 'linear-gradient(180deg, #38BDF8 0%, rgba(37,99,235,0.5) 60%, rgba(56,189,248,0.12) 100%)',
-            }}
-          />
+            data-testid="liquid-glass-conduit"
+            data-fill={Math.round(liquidHeightPct)}
+            className="glass-conduit-tube hidden md:block absolute bottom-8 left-[19px] top-6 z-0 w-[18px] overflow-hidden rounded-full"
+          >
+            {/* Scroll-driven glowing liquid column inside the glass tube */}
+            <div
+              className="relative w-full rounded-b-full transition-[height] duration-100 ease-out"
+              style={{
+                height: `${liquidHeightPct}%`,
+                background: liquidGradient,
+                boxShadow: liquidGlowShadow,
+              }}
+            >
+              {/* Subtle animated light bubbles drifting down inside the liquid */}
+              {!reducedMotion && (
+                <>
+                  <span
+                    className="animate-liquid-bubble absolute left-[4px] top-0 h-2.5 w-1.5 rounded-full bg-white/55 blur-[0.5px]"
+                    style={{ animationDelay: '0s' }}
+                  />
+                  <span
+                    className="animate-liquid-bubble absolute right-[4px] top-0 h-2 w-1 rounded-full bg-white/45 blur-[0.5px]"
+                    style={{ animationDelay: '1.35s' }}
+                  />
+                  <span
+                    className="animate-liquid-bubble absolute left-[6px] top-0 h-3 w-1 rounded-full bg-white/40 blur-[0.5px]"
+                    style={{ animationDelay: '2.5s' }}
+                  />
+                </>
+              )}
+
+              {/* Luminous meniscus crest wave at the bottom leading edge of the liquid */}
+              <div
+                className="animate-meniscus absolute inset-x-0 bottom-0 h-2.5 rounded-full"
+                style={{
+                  background: isPath1
+                    ? 'radial-gradient(ellipse at center, #FFF7ED 0%, #FDBA74 55%, transparent 100%)'
+                    : 'radial-gradient(ellipse at center, #F0F9FF 0%, #7DD3FC 55%, transparent 100%)',
+                }}
+              />
+            </div>
+
+            {/* Crisp vertical white specular glass-reflection strip on left edge of tube */}
+            <div className="glass-conduit-specular pointer-events-none absolute inset-y-2 left-[2.5px] w-[2px] rounded-full" />
+          </div>
 
           {isPath1 ? (
-            /* ================= PATH 1 (EMBER COPPER) 4 VISUAL STOPS ================= */
-            <div className="space-y-8">
+            /* ================= PATH 1: AI TEAM TRAINING — 4 VISUAL STOPS ================= */
+            <div className="relative z-10 space-y-8">
               {/* Stop 01: Visual Privacy Comparison */}
-              <Scroll3DCard stepNumber="01" accent="copper">
+              <LiquidStopCard
+                stepNumber="01"
+                accent="copper"
+                ignited={conduitState.ignitedStops[0]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Eyebrow accent="copper">Stop 01 · Privacy Foundation</Eyebrow>
                   <span className="text-xs font-semibold text-[#A1A1AA]">
@@ -261,8 +404,8 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                           <p className="text-xs text-[#FCA5A5]">Public training exposure risk</p>
                         </div>
                       </div>
-                      <span className="rounded-md border border-[#F87171]/40 px-2 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
-                        Skip for Work
+                      <span className="rounded-full border border-[#F87171]/35 bg-[#F87171]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FCA5A5]">
+                        Skip For Now
                       </span>
                     </div>
 
@@ -281,7 +424,14 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                         fill="#12161E"
                         stroke="rgba(255,255,255,0.2)"
                       />
-                      <text x="50" y="37" textAnchor="middle" fill="#D4D4D8" fontSize="10" fontWeight="600">
+                      <text
+                        x="50"
+                        y="37"
+                        textAnchor="middle"
+                        fill="#D4D4D8"
+                        fontSize="10"
+                        fontWeight="600"
+                      >
                         Client Bids
                       </text>
                       <path
@@ -290,7 +440,12 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                         strokeWidth="2"
                         strokeDasharray="4 4"
                       />
-                      <path d="M198 28L206 33L198 38" fill="none" stroke="#F87171" strokeWidth="2" />
+                      <path
+                        d="M198 28L206 33L198 38"
+                        fill="none"
+                        stroke="#F87171"
+                        strokeWidth="2"
+                      />
                       <rect
                         x="212"
                         y="16"
@@ -301,7 +456,14 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                         stroke="#F87171"
                         strokeOpacity="0.55"
                       />
-                      <text x="264" y="37" textAnchor="middle" fill="#FCA5A5" fontSize="10" fontWeight="600">
+                      <text
+                        x="264"
+                        y="37"
+                        textAnchor="middle"
+                        fill="#FCA5A5"
+                        fontSize="10"
+                        fontWeight="600"
+                      >
                         Public Model Pool
                       </text>
                     </svg>
@@ -326,7 +488,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                           <p className="text-xs text-[#E07A48]">Private workspace vault</p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-md bg-[#B35224] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#B35224] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         <Lock className="h-3 w-3" aria-hidden="true" />
                         <span>Recommended</span>
                       </span>
@@ -348,7 +510,14 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                         stroke="#E07A48"
                         strokeOpacity="0.55"
                       />
-                      <text x="50" y="37" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="600">
+                      <text
+                        x="50"
+                        y="37"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="10"
+                        fontWeight="600"
+                      >
                         Client Bids
                       </text>
                       <path d="M100 33H140" stroke="#E07A48" strokeWidth="2.2" />
@@ -362,20 +531,27 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                         stroke="#E07A48"
                         strokeWidth="1.6"
                       />
-                      <text x="199" y="31" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="700">
+                      <text
+                        x="199"
+                        y="31"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="10"
+                        fontWeight="700"
+                      >
                         Private Vault
                       </text>
-                      <text x="199" y="45" textAnchor="middle" fill="#E07A48" fontSize="9" fontWeight="600">
+                      <text
+                        x="199"
+                        y="45"
+                        textAnchor="middle"
+                        fill="#E07A48"
+                        fontSize="9"
+                        fontWeight="600"
+                      >
                         Zero Public Training
                       </text>
-                      <line
-                        x1="264"
-                        y1="14"
-                        x2="264"
-                        y2="52"
-                        stroke="#34D399"
-                        strokeWidth="2.5"
-                      />
+                      <line x1="264" y1="14" x2="264" y2="52" stroke="#34D399" strokeWidth="2.5" />
                       <text x="292" y="36" textAnchor="middle" fill="#A1A1AA" fontSize="9">
                         Blocked
                       </text>
@@ -397,10 +573,15 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     </div>
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
               {/* Stop 02: Interactive Role Productivity Bar Chart */}
-              <Scroll3DCard stepNumber="02" accent="copper">
+              <LiquidStopCard
+                stepNumber="02"
+                accent="copper"
+                ignited={conduitState.ignitedStops[1]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <Eyebrow accent="copper">Stop 02 · Role-by-Role Time Back</Eyebrow>
@@ -428,9 +609,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                           aria-selected={active}
                           onClick={() => setSelectedRoleId(role.id)}
                           className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                            active
-                              ? 'bg-[#B35224] text-white'
-                              : 'text-[#D4D4D8] hover:text-white'
+                            active ? 'bg-[#B35224] text-white' : 'text-[#D4D4D8] hover:text-white'
                           }`}
                         >
                           {role.label}
@@ -450,12 +629,12 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                           {activeRole.beforeTotalHrs} hrs
                         </span>{' '}
                         to{' '}
-                        <span className="tabular-nums font-semibold text-[#E07A48]">
+                        <span className="tabular-nums font-semibold text-[#34D399]">
                           {activeRole.afterTotalHrs} hrs
                         </span>
                       </p>
                     </div>
-                    <span className="rounded-lg border border-[#E07A48]/45 bg-[#1B1310] px-3 py-1.5 text-xs font-bold tabular-nums text-[#E07A48]">
+                    <span className="rounded-lg border border-[#34D399]/40 bg-[#0D1F1A] px-3 py-1.5 text-xs font-bold tabular-nums text-[#34D399]">
                       {activeRole.weeklyHoursSaved}
                     </span>
                   </div>
@@ -471,7 +650,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                             <span className="font-medium text-white">{bar.task}</span>
                             <span className="tabular-nums text-[#A1A1AA]">
                               {bar.beforeHrs}h →{' '}
-                              <strong className="text-[#E07A48]">{bar.afterHrs}h</strong>
+                              <strong className="text-[#34D399]">{bar.afterHrs}h</strong>
                             </span>
                           </div>
                           <div className="space-y-1.5">
@@ -479,18 +658,18 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                               <span className="w-12 text-[11px] text-[#A1A1AA]">Before</span>
                               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
                                 <div
-                                  className="h-full rounded-full bg-white/35 transition-all duration-500"
+                                  className="h-full rounded-full bg-[#52525B] transition-all duration-500"
                                   style={{ width: `${beforePct}%` }}
                                 />
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="w-12 text-[11px] font-semibold text-[#E07A48]">
+                              <span className="w-12 text-[11px] font-semibold text-[#34D399]">
                                 After
                               </span>
                               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#C25E2C] to-[#E07A48] transition-all duration-500"
+                                  className="h-full rounded-full bg-[#34D399] transition-all duration-500"
                                   style={{ width: `${afterPct}%` }}
                                 />
                               </div>
@@ -501,14 +680,19 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     })}
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
-              {/* Stop 03: Visual 5-Day Timeline (1-Week AI Launch Sprint) */}
-              <Scroll3DCard stepNumber="03" accent="copper">
+              {/* Stop 03: Visual 5-Day Timeline (1-Week AI Launch Sprint — 3.5-4 live hours math fixed) */}
+              <LiquidStopCard
+                stepNumber="03"
+                accent="copper"
+                ignited={conduitState.ignitedStops[2]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Eyebrow accent="copper">Stop 03 · 1-Week AI Launch Sprint</Eyebrow>
                   <span className="text-xs font-semibold text-[#E07A48]">
-                    ~4–5 live hours total · Zero lost workdays
+                    ~3.5–4 live hours across 5 days · Zero lost workdays
                   </span>
                 </div>
                 <h3 className="heading-tight mt-3 text-2xl font-bold text-white">
@@ -516,7 +700,6 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                 </h3>
 
                 <div className="relative mt-7">
-                  {/* Horizontal connector line on desktop */}
                   <div
                     aria-hidden="true"
                     className="hidden lg:block absolute left-10 right-10 top-6 h-[2px] bg-gradient-to-r from-[#C25E2C] via-[#E07A48] to-[#C25E2C]/40"
@@ -545,10 +728,15 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     ))}
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
-              {/* Stop 04: Visual 4-Node Retainer Loop (Your Monthly AI Department) */}
-              <Scroll3DCard stepNumber="04" accent="copper">
+              {/* Stop 04: Spacious, Readable 4-Step Connected Monthly Advisory Flow */}
+              <LiquidStopCard
+                stepNumber="04"
+                accent="copper"
+                ignited={conduitState.ignitedStops[3]}
+                reducedMotion={reducedMotion}
+              >
                 <Eyebrow accent="copper">Stop 04 · Your Monthly AI Department</Eyebrow>
                 <h3 className="heading-tight mt-3 text-2xl font-bold text-white">
                   Stay current every month without chasing AI headlines.
@@ -558,238 +746,130 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                   pitch—your team runs on a steady 4-step monthly rhythm.
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-                  {/* Animated SVG 4-Node Retainer Loop */}
-                  <div className="flex justify-center lg:col-span-5">
-                    <svg
-                      viewBox="0 0 260 260"
-                      className="h-60 w-60 max-w-full"
-                      role="img"
-                      aria-label="4-node monthly advisory loop connecting Monthly 1-Hr Zoom, 1-Page Brief, 1-2 Workflows, and Before You Buy Veto Power"
-                    >
-                      <circle
-                        cx="130"
-                        cy="130"
-                        r="86"
-                        fill="none"
-                        stroke="#C25E2C"
-                        strokeOpacity="0.4"
-                        strokeWidth="2.5"
-                        strokeDasharray="6 6"
-                        className="animate-dash-flow"
-                      />
-                      <circle
-                        cx="130"
-                        cy="130"
-                        r="42"
-                        fill="#1B1310"
-                        stroke="#E07A48"
-                        strokeWidth="1.5"
-                      />
-                      <text
-                        x="130"
-                        y="126"
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize="11"
-                        fontWeight="700"
-                      >
-                        Monthly
-                      </text>
-                      <text
-                        x="130"
-                        y="141"
-                        textAnchor="middle"
-                        fill="#E07A48"
-                        fontSize="10"
-                        fontWeight="600"
-                      >
-                        AI Rhythm
-                      </text>
-
-                      {[
-                        { x: 130, y: 44, num: '01', label: '1-Hr Zoom' },
-                        { x: 216, y: 130, num: '02', label: '1-Pg Brief' },
-                        { x: 130, y: 216, num: '03', label: 'Workflows' },
-                        { x: 44, y: 130, num: '04', label: 'Veto Power' },
-                      ].map((node) => (
-                        <g key={node.num}>
-                          <circle
-                            cx={node.x}
-                            cy={node.y}
-                            r="24"
-                            fill="#12161E"
-                            stroke="#E07A48"
-                            strokeWidth="2"
-                          />
-                          <text
-                            x={node.x}
-                            y={node.y - 2}
-                            textAnchor="middle"
-                            fill="#E07A48"
-                            fontSize="9.5"
-                            fontWeight="800"
-                          >
-                            {node.num}
-                          </text>
-                          <text
-                            x={node.x}
-                            y={node.y + 10}
-                            textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="8"
-                            fontWeight="600"
-                          >
-                            {node.label}
-                          </text>
-                        </g>
-                      ))}
-                    </svg>
-                  </div>
-
-                  {/* 4 Node Cards */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-                    {PATH1_RETAINER_NODES.map((node) => (
+                <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {PATH1_RETAINER_NODES.map((node, index) => {
+                    const IconComponent = RETAINER_ICONS[index];
+                    return (
                       <div
                         key={node.step}
-                        className="rounded-xl border border-white/[0.12] bg-[#0D1118] p-4"
+                        className="relative flex flex-col justify-between rounded-xl border border-[#C25E2C]/35 bg-[#0D1118] p-5"
                       >
-                        <span className="text-xs font-bold tabular-nums text-[#E07A48]">
-                          {node.step}
-                        </span>
-                        <h4 className="mt-1.5 text-sm font-bold text-white">{node.title}</h4>
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#A1A1AA]">
-                          {node.detail}
-                        </p>
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E07A48]/40 bg-[#1B1310] text-[#E07A48]">
+                              <IconComponent className="h-5 w-5" aria-hidden="true" />
+                            </span>
+                            <span className="text-xs font-extrabold tabular-nums text-[#E07A48]">
+                              Step {node.step}
+                            </span>
+                          </div>
+
+                          <h4 className="mt-4 text-[14px] font-bold leading-snug text-white">
+                            {node.title}
+                          </h4>
+                          <p className="mt-2 text-[13px] leading-relaxed text-[#A1A1AA]">
+                            {node.detail}
+                          </p>
+                        </div>
+
+                        {index < PATH1_RETAINER_NODES.length - 1 && (
+                          <span
+                            aria-hidden="true"
+                            className="hidden lg:flex absolute -right-3 top-1/2 z-10 h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-[#E07A48]/50 bg-[#12161E] text-[#E07A48]"
+                          >
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        )}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
             </div>
           ) : (
-            /* ================= PATH 2 (ALPINE BLUE) 4 VISUAL STOPS ================= */
-            <div className="space-y-8">
-              {/* Stop 01: Animated Speed-to-Lead Decay Curve */}
-              <Scroll3DCard stepNumber="01" accent="alpine">
+            /* ================= PATH 2: WEBSITES & AUTOMATION — 4 VISUAL STOPS ================= */
+            <div className="relative z-10 space-y-8">
+              {/* Stop 01: Honest 3-Bar Cited Response Comparison (replaces confusing Speed-to-Lead curve) */}
+              <LiquidStopCard
+                stepNumber="01"
+                accent="alpine"
+                ignited={conduitState.ignitedStops[0]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Eyebrow accent="alpine">Stop 01 · Why Response Speed Wins Local Jobs</Eyebrow>
+                  <Eyebrow accent="alpine">Stop 01 · Cited Response Comparison</Eyebrow>
                   <span className="text-xs font-semibold text-[#38BDF8]">
-                    21× higher qualify odds at 5 min vs. 30 min
+                    Grounded in Invoca 2026 · HBR · CallRail
                   </span>
                 </div>
                 <h3 className="heading-tight mt-3 text-2xl font-bold text-white">
-                  Speed-to-Lead Decay Curve
+                  Why Fast Replies Beat Voicemail &amp; 42-Hour Web Forms
                 </h3>
                 <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#A1A1AA]">
-                  Most local callers do not leave a second voicemail. Answering within 60 seconds
-                  keeps the job in your queue before they dial shop #2.
+                  Most local callers do not leave a second voicemail. Compare instant plain-English
+                  response speed against what actually happens across small businesses today.
                 </p>
 
-                <div className="mt-6 rounded-xl border border-white/[0.1] bg-[#0D1118] p-4 sm:p-6">
-                  <svg
-                    viewBox="0 0 640 220"
-                    className="h-auto w-full"
-                    role="img"
-                    aria-label="Speed-to-lead decay curve showing 100 percent capture odds under 1 minute, 78 percent at 5 minutes, 21 percent at 30 minutes, and 5 percent at the 42-hour small business average"
-                  >
-                    <defs>
-                      <linearGradient id="decayFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.34" />
-                        <stop offset="100%" stopColor="#2563EB" stopOpacity="0.02" />
-                      </linearGradient>
-                    </defs>
+                <div className="mt-6 space-y-4 rounded-xl border border-white/[0.1] bg-[#0D1118] p-5 sm:p-6">
+                  {PATH2_RESPONSE_BARS.map((bar) => {
+                    const barColor =
+                      bar.tone === 'emerald'
+                        ? 'bg-gradient-to-r from-[#2563EB] to-[#34D399]'
+                        : bar.tone === 'alpine'
+                          ? 'bg-[#38BDF8]'
+                          : 'bg-[#F87171]';
+                    const badgeStyle =
+                      bar.tone === 'emerald'
+                        ? 'border-[#34D399]/40 bg-[#0D1F1A] text-[#34D399]'
+                        : bar.tone === 'alpine'
+                          ? 'border-[#38BDF8]/40 bg-[#0D1A2B] text-[#38BDF8]'
+                          : 'border-[#F87171]/40 bg-[#2A1417] text-[#FCA5A5]';
 
-                    {/* Grid lines */}
-                    {[35, 85, 135, 185].map((y) => (
-                      <line
-                        key={y}
-                        x1="46"
-                        y1={y}
-                        x2="608"
-                        y2={y}
-                        stroke="rgba(255,255,255,0.08)"
-                        strokeDasharray="3 4"
-                      />
-                    ))}
-
-                    {/* Area under curve */}
-                    <path
-                      d="M 70 35 C 145 35, 185 68, 240 68 C 310 68, 360 153, 420 153 C 490 153, 535 177, 585 177 L 585 185 L 70 185 Z"
-                      fill="url(#decayFill)"
-                    />
-
-                    {/* Main curve */}
-                    <path
-                      d="M 70 35 C 145 35, 185 68, 240 68 C 310 68, 360 153, 420 153 C 490 153, 535 177, 585 177"
-                      fill="none"
-                      stroke="#38BDF8"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                    />
-
-                    {/* Data points */}
-                    {[
-                      { x: 70, y: 35, pct: '100%', label: '< 1 min', highlight: true },
-                      { x: 240, y: 68, pct: '78%', label: '5 min', highlight: false },
-                      { x: 420, y: 153, pct: '21%', label: '30 min', highlight: false },
-                      { x: 585, y: 177, pct: '5%', label: '42-hr avg', highlight: false },
-                    ].map((pt) => (
-                      <g key={pt.label}>
-                        {pt.highlight && (
-                          <circle
-                            cx={pt.x}
-                            cy={pt.y}
-                            r="13"
-                            fill="#38BDF8"
-                            fillOpacity="0.22"
+                    return (
+                      <div key={bar.id}>
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[13px] font-bold text-white sm:text-sm">
+                            {bar.label}
+                          </span>
+                          <span
+                            className={`rounded-md border px-2.5 py-0.5 text-xs font-bold tabular-nums ${badgeStyle}`}
+                          >
+                            {bar.metricBadge}
+                          </span>
+                        </div>
+                        <div className="h-3.5 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                            style={{ width: `${bar.barPercent}%` }}
                           />
-                        )}
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r="6"
-                          fill={pt.highlight ? '#38BDF8' : '#12161E'}
-                          stroke={pt.highlight ? '#FFFFFF' : '#38BDF8'}
-                          strokeWidth="2.2"
-                        />
-                        <text
-                          x={pt.x}
-                          y={pt.y - 14}
-                          textAnchor="middle"
-                          fill={pt.highlight ? '#38BDF8' : '#FFFFFF'}
-                          fontSize="12"
-                          fontWeight="800"
-                        >
-                          {pt.pct}
-                        </text>
-                        <text
-                          x={pt.x}
-                          y="207"
-                          textAnchor="middle"
-                          fill="#D4D4D8"
-                          fontSize="11.5"
-                          fontWeight="600"
-                        >
-                          {pt.label}
-                        </text>
-                      </g>
-                    ))}
-                  </svg>
-
-                  <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-4 sm:grid-cols-4">
-                    {PATH2_DECAY_POINTS.map((point) => (
-                      <div key={point.label} className="text-xs">
-                        <span className="font-bold text-white">{point.label}</span>
-                        <span className="mt-0.5 block text-[#A1A1AA]">{point.note}</span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-[#A1A1AA]">{bar.note}</p>
                       </div>
-                    ))}
+                    );
+                  })}
+
+                  {/* Concise CallRail Callout */}
+                  <div className="mt-4 flex items-start gap-3 rounded-xl border border-[#F87171]/35 bg-[#1B1215] px-4 py-3.5">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#FCA5A5]"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[13px] font-semibold text-white">
+                      <span className="text-[#FCA5A5]">78% of consumers</span> walk away after an
+                      unanswered call <span className="font-normal text-[#A1A1AA]">(CallRail)</span>
+                      .
+                    </p>
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
               {/* Stop 02: Interactive Instant Lead Reply Flow */}
-              <Scroll3DCard stepNumber="02" accent="alpine">
+              <LiquidStopCard
+                stepNumber="02"
+                accent="alpine"
+                ignited={conduitState.ignitedStops[1]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                   <div>
                     <Eyebrow accent="alpine">
@@ -807,7 +887,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
 
                   <span className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-[#38BDF8]/40 bg-[#0D1A2B] px-3 py-1.5 text-[11px] font-semibold text-[#38BDF8]">
                     <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Interactive Sample — No Live API Call</span>
+                    <span>Interactive preview — no live texts sent</span>
                   </span>
                 </div>
 
@@ -842,7 +922,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                 <div className="mt-6 grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-xl border border-white/[0.12] bg-[#0D1118] p-4">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-bold text-[#E07A48]">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#FCA5A5]">
                         <PhoneMissed className="h-4 w-4" aria-hidden="true" />
                         <span>1. Trigger</span>
                       </span>
@@ -890,10 +970,15 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     </p>
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
-              {/* Stop 03: Interactive Operations Autopilot Funnel */}
-              <Scroll3DCard stepNumber="03" accent="alpine">
+              {/* Stop 03: Interactive Operations Autopilot Funnel with Honest Dynamic Bar Math */}
+              <LiquidStopCard
+                stepNumber="03"
+                accent="alpine"
+                ignited={conduitState.ignitedStops[2]}
+                reducedMotion={reducedMotion}
+              >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                   <div>
                     <Eyebrow accent="alpine">Stop 03 · Operations Autopilot Add-On</Eyebrow>
@@ -906,7 +991,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     </p>
                   </div>
 
-                  {/* Interactive Stage Filter */}
+                  {/* Interactive Stage Filter for Sample Inbox */}
                   <div
                     role="tablist"
                     aria-label="Filter Operations Autopilot funnel stage"
@@ -917,7 +1002,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                       const count =
                         stage === 'All'
                           ? PIPELINE_DEMO_LEADS.length
-                          : stageCounts[stage];
+                          : sampleInboxCounts[stage];
                       return (
                         <button
                           key={stage}
@@ -938,41 +1023,67 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                   </div>
                 </div>
 
-                {/* Visual Funnel Bar Overview */}
-                <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {(
-                    [
-                      { stage: 'New', pct: 100, color: '#38BDF8' },
-                      { stage: 'Quoted', pct: 76, color: '#60A5FA' },
-                      { stage: 'Booked', pct: 54, color: '#2563EB' },
-                      { stage: 'Won', pct: 40, color: '#34D399' },
-                    ] as const
-                  ).map((item) => (
-                    <div
-                      key={item.stage}
-                      className={`rounded-xl border p-3 transition-colors ${
-                        selectedStage === item.stage
-                          ? 'border-[#38BDF8] bg-[#0D1A2B]'
-                          : 'border-white/[0.1] bg-[#0D1118]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-white">{item.stage}</span>
-                        <span className="tabular-nums font-bold text-[#38BDF8]">
-                          {stageCounts[item.stage]}
-                        </span>
-                      </div>
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${item.pct}%`, backgroundColor: item.color }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                {/* Honest Proportional Funnel Bars (12 New → 8 Quoted → 5 Booked → 4 Won) */}
+                <div className="mt-6 rounded-xl border border-white/[0.1] bg-[#0D1118] p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-white">
+                      Sample Monthly Deal Funnel (Proportional to Lead Count)
+                    </span>
+                    <span className="tabular-nums text-[#A1A1AA]">
+                      12 New → 8 Quoted → 5 Booked → 4 Won
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {funnelMetrics.map((metric) => {
+                      const barColor =
+                        metric.stage === 'Won'
+                          ? '#34D399'
+                          : metric.stage === 'Booked'
+                            ? '#2563EB'
+                            : metric.stage === 'Quoted'
+                              ? '#60A5FA'
+                              : '#38BDF8';
+                      return (
+                        <button
+                          key={metric.stage}
+                          type="button"
+                          onClick={() =>
+                            setSelectedStage((prev) =>
+                              prev === metric.stage ? 'All' : metric.stage,
+                            )
+                          }
+                          className={`rounded-xl border p-3 text-left transition-colors ${
+                            selectedStage === metric.stage
+                              ? 'border-[#38BDF8] bg-[#0D1A2B]'
+                              : 'border-white/[0.1] bg-[#12161E] hover:border-white/25'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-semibold text-white">{metric.stage}</span>
+                            <span className="tabular-nums font-bold text-[#38BDF8]">
+                              {metric.count}
+                            </span>
+                          </div>
+                          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
+                            <div
+                              className="h-full rounded-full transition-all duration-500"
+                              style={{
+                                width: `${metric.widthPercent}%`,
+                                backgroundColor: barColor,
+                              }}
+                            />
+                          </div>
+                          <p className="mt-1.5 text-[11px] tabular-nums text-[#A1A1AA]">
+                            {metric.widthPercent}% of incoming leads
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {/* Filtered Inbox Cards */}
+                {/* Filtered Sample Inbox Cards */}
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
                   {filteredLeads.map((lead) => (
                     <div
@@ -1005,10 +1116,15 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                     </div>
                   ))}
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
 
-              {/* Stop 04: Connected Hub Diagram (Tier 3 Full Local Authority) */}
-              <Scroll3DCard stepNumber="04" accent="alpine">
+              {/* Stop 04: Spacious Responsive Visual Hub Grid (Tier 3 Full Local Authority — zero tight edges) */}
+              <LiquidStopCard
+                stepNumber="04"
+                accent="alpine"
+                ignited={conduitState.ignitedStops[3]}
+                reducedMotion={reducedMotion}
+              >
                 <Eyebrow accent="alpine">Stop 04 · Tier 3 Full Local Authority</Eyebrow>
                 <h3 className="heading-tight mt-3 text-2xl font-bold text-white">
                   One Connected Hub for Multi-Location &amp; High-Volume Crews
@@ -1018,109 +1134,53 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
                   inbox, private staff SOP bot, document intake, local SEO, and KPIs into one hub.
                 </p>
 
-                <div className="mt-6 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-                  {/* Animated Hub & Spoke SVG */}
-                  <div className="flex justify-center lg:col-span-5">
-                    <svg
-                      viewBox="0 0 280 240"
-                      className="h-60 w-full max-w-[280px]"
-                      role="img"
-                      aria-label="Hub and spoke diagram showing KCG Hub connected to 6 core business systems"
-                    >
-                      {[
-                        { x: 54, y: 42, label: 'Website' },
-                        { x: 226, y: 42, label: 'Autopilot' },
-                        { x: 34, y: 120, label: 'SOP Bot' },
-                        { x: 246, y: 120, label: 'Intake' },
-                        { x: 54, y: 198, label: 'Local SEO' },
-                        { x: 226, y: 198, label: 'KPIs' },
-                      ].map((spoke) => (
-                        <g key={spoke.label}>
-                          <line
-                            x1="140"
-                            y1="120"
-                            x2={spoke.x}
-                            y2={spoke.y}
-                            stroke="#38BDF8"
-                            strokeOpacity="0.55"
-                            strokeWidth="2"
-                            strokeDasharray="4 4"
-                            className="animate-dash-flow"
-                          />
-                          <rect
-                            x={spoke.x - 32}
-                            y={spoke.y - 14}
-                            width="64"
-                            height="28"
-                            rx="8"
-                            fill="#12161E"
-                            stroke="#38BDF8"
-                            strokeOpacity="0.65"
-                            strokeWidth="1.4"
-                          />
-                          <text
-                            x={spoke.x}
-                            y={spoke.y + 4}
-                            textAnchor="middle"
-                            fill="#FFFFFF"
-                            fontSize="9.5"
-                            fontWeight="700"
-                          >
-                            {spoke.label}
-                          </text>
-                        </g>
-                      ))}
-
-                      <circle
-                        cx="140"
-                        cy="120"
-                        r="36"
-                        fill="#2563EB"
-                        stroke="#38BDF8"
-                        strokeWidth="2.5"
-                      />
-                      <text
-                        x="140"
-                        y="117"
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize="11"
-                        fontWeight="800"
-                      >
-                        KCG Hub
-                      </text>
-                      <text
-                        x="140"
-                        y="131"
-                        textAnchor="middle"
-                        fill="#DBEAFE"
-                        fontSize="9"
-                        fontWeight="600"
-                      >
-                        Tier 3
-                      </text>
-                    </svg>
+                <div className="mt-6 rounded-2xl border border-[#38BDF8]/30 bg-[#0D1118] p-5 sm:p-6">
+                  {/* Central Hub Anchor Banner */}
+                  <div className="mx-auto flex max-w-md flex-col items-center rounded-xl border border-[#38BDF8]/60 bg-[#0D1A2B] px-5 py-4 text-center shadow-[0_0_28px_rgba(56,189,248,0.16)]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#38BDF8]">
+                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Central Command · Tier 3</span>
+                    </span>
+                    <p className="mt-1 text-base font-bold text-white">
+                      KCG Connected Business Hub
+                    </p>
+                    <p className="mt-1 text-xs text-[#D4D4D8]">
+                      All 6 core local growth and internal crew tools sharing one clean data spine.
+                    </p>
                   </div>
 
-                  {/* 6 Spoke Detail Cards */}
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
-                    {PATH2_HUB_SPOKES.map((spoke) => (
-                      <div
-                        key={spoke.id}
-                        className="rounded-xl border border-white/[0.12] bg-[#0D1118] p-3.5"
-                      >
-                        <p className="text-sm font-bold text-white">{spoke.label}</p>
-                        <p className="mt-1 text-xs text-[#A1A1AA]">{spoke.short}</p>
-                      </div>
-                    ))}
+                  {/* Connector stem */}
+                  <div className="mx-auto my-3 h-5 w-[2px] bg-gradient-to-b from-[#38BDF8] to-[#38BDF8]/25" aria-hidden="true" />
+
+                  {/* 6 Generously Spaced Connected Spoke Cards */}
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {PATH2_HUB_SPOKES.map((spoke) => {
+                      const SpokeIcon = HUB_SPOKE_ICONS[spoke.id];
+                      return (
+                        <div
+                          key={spoke.id}
+                          className="flex items-start gap-3 rounded-xl border border-white/[0.12] bg-[#12161E] p-4 transition-colors hover:border-[#38BDF8]/50"
+                        >
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#38BDF8]/35 bg-[#0D1A2B] text-[#38BDF8]">
+                            <SpokeIcon className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-bold text-white">{spoke.label}</p>
+                            <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">
+                              {spoke.short}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              </Scroll3DCard>
+              </LiquidStopCard>
             </div>
           )}
 
           {/* Path Cross-Link Footer */}
-          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#12161E] p-5 sm:flex-row sm:items-center md:ml-14">
+          <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/[0.12] bg-[#12161E] p-5 sm:flex-row sm:items-center md:ml-20">
             <p className="text-sm text-[#D4D4D8]">
               {isPath1
                 ? 'Want to see how KCG builds conversion websites, 60-second lead replies, and visual funnels?'
@@ -1130,9 +1190,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
               type="button"
               onClick={() => onSelectPath(isPath1 ? 'path2' : 'path1')}
               className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-colors ${
-                isPath1
-                  ? 'bg-[#2563EB] hover:bg-[#1D4ED8]'
-                  : 'bg-[#B35224] hover:bg-[#9E461D]'
+                isPath1 ? 'bg-[#2563EB] hover:bg-[#1D4ED8]' : 'bg-[#B35224] hover:bg-[#9E461D]'
               }`}
             >
               <span>{isPath1 ? 'Switch to Path 2 Roadmap' : 'Switch to Path 1 Roadmap'}</span>

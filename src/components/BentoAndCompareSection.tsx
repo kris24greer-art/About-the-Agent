@@ -61,10 +61,10 @@ export const BentoAndCompareSection: React.FC<BentoAndCompareSectionProps> = ({
                 key={item.title}
                 className="rounded-xl border border-white/[0.1] bg-[#0D1118] p-5"
               >
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#FCA5A5]">
-                  <Ban className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F87171]/35 bg-[#F87171]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#FCA5A5]">
+                  <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Skip For Now</span>
-                </div>
+                </span>
                 <h3 className="mt-3 text-base font-bold text-white">{item.title}</h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">{item.detail}</p>
               </article>

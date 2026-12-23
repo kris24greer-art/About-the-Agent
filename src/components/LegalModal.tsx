@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { CONTACT_LINKS } from '../data/showcaseContent';
 
-export type LegalTabId = 'privacy' | 'sms' | 'terms';
+export type LegalTabId = 'privacy' | 'terms' | 'accessibility' | 'sms';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -12,9 +12,10 @@ interface LegalModalProps {
 }
 
 const TABS: readonly { id: LegalTabId; label: string }[] = [
-  { id: 'privacy', label: 'Privacy & OCPA' },
-  { id: 'sms', label: 'SMS & STOP Rules' },
-  { id: 'terms', label: 'Terms of Use' },
+  { id: 'privacy', label: 'Privacy Policy' },
+  { id: 'terms', label: 'Terms' },
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'sms', label: 'SMS/Data Notice' },
 ];
 
 export const LegalModal: React.FC<LegalModalProps> = ({
@@ -82,10 +83,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="legal-modal-title"
-        className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/[0.14] bg-[#12161E] shadow-2xl"
+        className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/[0.18] bg-[#12161E] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-6 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.1] px-6 py-4">
           <h2
             id="legal-modal-title"
             className="text-base font-semibold tracking-[-0.02em] text-white"
@@ -145,7 +146,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 Privacy Policy &amp; Zero Tracking Cookies
               </h3>
               <p>
-                This KCG Consulting showcase page uses zero third-party advertising trackers, zero behavioral analytics pixels, and zero tracking cookies. No personal data is collected simply by browsing this page.
+                This KCG Consulting Practical AI Field Guide uses zero third-party advertising trackers, zero behavioral analytics pixels, and zero tracking cookies. Your 30-second fit check selections run strictly in your browser and are never sent to a server.
               </p>
               <h4 className="pt-2 text-sm font-medium text-white">
                 Oregon Consumer Privacy Act (OCPA) Rights
@@ -154,7 +155,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 Under the Oregon Consumer Privacy Act (OCPA), Oregon residents have the right to confirm whether personal data is being processed, request access to or correction of personal data, obtain a portable copy, and request deletion of personal data collected through KCG Consulting client services.
               </p>
               <p>
-                To submit an access, correction, or deletion request, email{' '}
+                To submit a request, email{' '}
                 <a
                   href={`mailto:${CONTACT_LINKS.email}`}
                   className="text-white underline underline-offset-4 hover:text-[#D4D4D8]"
@@ -169,30 +170,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 >
                   {CONTACT_LINKS.phoneDisplay}
                 </a>
-                . Verified deletion requests are processed promptly in accordance with Oregon law.
+                .
               </p>
-            </div>
-          )}
-
-          {activeTab === 'sms' && (
-            <div className="space-y-4">
-              <h3 className="text-base font-medium text-white">
-                SMS STOP Compliance &amp; Oregon HB 3865 Quiet Hours
-              </h3>
-              <p>
-                KCG Consulting configures the Lead Pipeline &amp; Two-Way Inbox add-on with carrier-compliant messaging safeguards aligned with Oregon HB 3865 and federal TCPA/A2P 10DLC guidelines.
-              </p>
-              <ul className="list-disc space-y-2 pl-5 text-[#D4D4D8]">
-                <li>
-                  <strong className="font-medium text-white">Instant Opt-Out (STOP):</strong> Replying <span className="font-mono text-white">STOP</span> immediately suppresses future automated SMS messages for that number with a single confirmation receipt.
-                </li>
-                <li>
-                  <strong className="font-medium text-white">Oregon Quiet Hours:</strong> Automated promotional and follow-up SMS nudges are restricted to between 8:00 AM and 8:00 PM recipient local time; messages triggered outside those hours queue automatically for the next permitted daytime window.
-                </li>
-                <li>
-                  <strong className="font-medium text-white">Consent &amp; Identification:</strong> Messages clearly identify the local business and never sell or share mobile opt-in data with third-party marketers.
-                </li>
-              </ul>
             </div>
           )}
 
@@ -200,21 +179,72 @@ export const LegalModal: React.FC<LegalModalProps> = ({
             <div className="space-y-4">
               <h3 className="text-base font-medium text-white">Terms of Use</h3>
               <p>
-                This website is an informational showcase for optional automation add-ons offered by KCG Consulting (Central Point, Oregon). Add-on pricing displayed here ($400 setup + $99/mo for 24/7 AI Receptionist; $500 setup + $149/mo for Lead Pipeline &amp; Two-Way Inbox) applies as optional upgrades alongside KCG Consulting base plans (Tier 1, Tier 2, or Tier 3) with a 6-month initial commitment (month-to-month after with 30-day notice), finalized in a written service agreement prior to billing.
+                This site is an informational field guide for KCG Consulting ({CONTACT_LINKS.location}). Team AI Training &amp; Monthly Advisory requires a paid business AI plan ($20–$200/mo billed directly by your AI provider). Done-for-you add-on pricing ($400 setup + $99/mo for 24/7 AI Receptionist; $500 setup + $149/mo for Operations Autopilot; Tier 3 Full Local Authority from $3,995 standard / $2,995 Founding Local Partner + from $895/mo) is finalized in a written service agreement prior to billing.
               </p>
               <p>
-                Interactive AI prompts, sample responses, owner SMS summaries, and the six Sample Workflow Previews on this page are fictional illustrative examples only (no live API calls are made). Real quotes, estimates, and scheduling availability vary by business scope and are confirmed directly after inquiry; published industry statistics cite their original third-party research sources.
+                Interactive Fit Check results, sample AI Receptionist replies, Operations Autopilot previews, and the three Southern Oregon day-in-the-life stories are fictional illustrative examples only (no live API calls are made). Published 2025–2026 data links directly to its original third-party source.
               </p>
               <p className="text-xs text-[#A1A1AA]">
-                Questions? Contact KCG Consulting · {CONTACT_LINKS.location} ·{' '}
-                {CONTACT_LINKS.email}
+                Questions? {CONTACT_LINKS.ownerName} · {CONTACT_LINKS.companyName} ·{' '}
+                {CONTACT_LINKS.location} · {CONTACT_LINKS.email}
               </p>
+            </div>
+          )}
+
+          {activeTab === 'accessibility' && (
+            <div className="space-y-4">
+              <h3 className="text-base font-medium text-white">
+                Accessibility Commitment (WCAG 2.1 AA)
+              </h3>
+              <p>
+                KCG Consulting builds this field guide to meet WCAG 2.1 AA standards—including verified dark-mode text and control contrast, keyboard-navigable tabs and dialogs, visible focus outlines, a skip-to-main-content link, accessible tap-to-call phone links, and reduced-motion support.
+              </p>
+              <p>
+                If you hit any barrier reading or using this guide, call{' '}
+                <a
+                  href={CONTACT_LINKS.phoneHref}
+                  aria-label={`Call KCG Consulting at ${CONTACT_LINKS.phoneDisplay}`}
+                  className="text-white underline underline-offset-4 hover:text-[#D4D4D8]"
+                >
+                  {CONTACT_LINKS.phoneDisplay}
+                </a>{' '}
+                or email{' '}
+                <a
+                  href={`mailto:${CONTACT_LINKS.email}`}
+                  className="text-white underline underline-offset-4 hover:text-[#D4D4D8]"
+                >
+                  {CONTACT_LINKS.email}
+                </a>{' '}
+                and we will resolve it promptly.
+              </p>
+            </div>
+          )}
+
+          {activeTab === 'sms' && (
+            <div className="space-y-4">
+              <h3 className="text-base font-medium text-white">
+                SMS Compliance, Oregon HB 3865 &amp; AI Data Privacy
+              </h3>
+              <p>
+                KCG Consulting configures 24/7 AI Receptionist and Operations Autopilot messaging with safeguards aligned with Oregon HB 3865 and federal TCPA/A2P 10DLC guidelines.
+              </p>
+              <ul className="list-disc space-y-2 pl-5 text-[#D4D4D8]">
+                <li>
+                  <strong className="font-medium text-white">Explicit Opt-In &amp; Instant STOP:</strong> Automated follow-ups require customer opt-in, clearly identify your business, and suppress future texts immediately upon replying <span className="font-mono text-white">STOP</span>.
+                </li>
+                <li>
+                  <strong className="font-medium text-white">Oregon HB 3865 Quiet Hours:</strong> Automated follow-up SMS messages send only within 8:30 AM–7:30 PM PT; messages triggered outside those hours queue for the next permitted window.
+                </li>
+                <li>
+                  <strong className="font-medium text-white">Private Paid Business AI Plans:</strong> Level 1 training uses paid business workspaces so customer names, invoices, and job files stay out of public model training.
+                </li>
+              </ul>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-white/[0.08] bg-[#0D1016] px-6 py-3.5">
+        <div className="flex items-center justify-end border-t border-white/[0.1] bg-[#0D1016] px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}

@@ -8,6 +8,7 @@ import { PricingAndFaqSection } from './components/PricingAndFaqSection';
 import { ProofStatsSection } from './components/ProofStatsSection';
 import { StickyShowcaseSection } from './components/StickyShowcaseSection';
 import { WorkflowScenariosSection } from './components/WorkflowScenariosSection';
+import type { PricingGroupTab } from './utils/showcaseLogic';
 
 const LegalModal = lazy(() =>
   import('./components/LegalModal').then((mod) => ({ default: mod.LegalModal })),
@@ -16,6 +17,8 @@ const LegalModal = lazy(() =>
 export default function App() {
   const [legalOpen, setLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTabId>('privacy');
+  const [activePricingGroup, setActivePricingGroup] =
+    useState<PricingGroupTab>('training');
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const handleOpenLegal = useCallback(
@@ -40,11 +43,15 @@ export default function App() {
 
       <main id="main-content" className="relative">
         <ProofStatsSection />
-        <HowItWorksSection />
-        <StickyShowcaseSection />
+        <HowItWorksSection onSelectPricingGroup={setActivePricingGroup} />
+        <StickyShowcaseSection onSelectPricingGroup={setActivePricingGroup} />
         <BentoAndCompareSection />
         <WorkflowScenariosSection />
-        <PricingAndFaqSection onOpenLegal={handleOpenLegal} />
+        <PricingAndFaqSection
+          activeGroup={activePricingGroup}
+          onChangeGroup={setActivePricingGroup}
+          onOpenLegal={handleOpenLegal}
+        />
         <ClosingCtaAndFooter onOpenLegal={handleOpenLegal} />
       </main>
 

@@ -1,181 +1,229 @@
-import React, { useState } from 'react';
-import { Check, MessageSquare, Zap } from 'lucide-react';
-import { ASSETS } from '../data/showcaseContent';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight, CheckCircle2, MinusCircle } from 'lucide-react';
+import {
+  FIT_CHECK_COMFORT_OPTIONS,
+  FIT_CHECK_HEADACHE_OPTIONS,
+  FIT_CHECK_TEAM_OPTIONS,
+} from '../data/showcaseContent';
+import {
+  evaluateFitCheck,
+  type DailyHeadacheOption,
+  type PricingGroupTab,
+  type TeamSizeOption,
+  type TechComfortOption,
+} from '../utils/showcaseLogic';
 import { Eyebrow } from './BrandMark';
 
-interface MiniBackdropProps {
-  imageSrc: string;
-  objectPosition: string;
-  children: React.ReactNode;
+interface HowItWorksSectionProps {
+  onSelectPricingGroup?: (group: PricingGroupTab) => void;
 }
 
-const FrostedBackdropFrame: React.FC<MiniBackdropProps> = ({
-  imageSrc,
-  objectPosition,
-  children,
+export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
+  onSelectPricingGroup,
 }) => {
-  const [imgError, setImgError] = useState(false);
+  const [teamSize, setTeamSize] = useState<TeamSizeOption>('small-2-5');
+  const [headache, setHeadache] = useState<DailyHeadacheOption>('admin-paperwork');
+  const [comfort, setComfort] = useState<TechComfortOption>('dead-simple');
 
-  return (
-    <div className="relative h-56 w-full overflow-hidden rounded-t-xl border-b border-white/[0.14] dusk-fallback-card">
-      {!imgError && (
-        <img
-          src={imageSrc}
-          alt=""
-          aria-hidden="true"
-          width={1376}
-          height={768}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setImgError(true)}
-          className={`absolute inset-0 h-full w-full object-cover ${objectPosition} opacity-75`}
-        />
-      )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#0A0D12]/35 via-[#0A0D12]/45 to-[#12161E]/95"
-      />
-      <div className="relative z-10 flex h-full w-full items-center justify-center p-5">
-        {children}
-      </div>
-    </div>
+  const result = useMemo(
+    () => evaluateFitCheck({ teamSize, headache, comfort }),
+    [teamSize, headache, comfort],
   );
-};
 
-export const HowItWorksSection: React.FC = () => {
   return (
     <section
-      id="how-it-works"
-      aria-labelledby="how-it-works-heading"
-      className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28"
+      id="fit-check"
+      aria-labelledby="fit-check-heading"
+      className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
     >
       <div className="max-w-2xl">
-        <Eyebrow label="How It Works" />
+        <Eyebrow label="30-Second Self-Check · Zero Email Gate" />
         <h2
-          id="how-it-works-heading"
-          className="heading-tight mt-4 text-[clamp(1.8rem,3.4vw,2.65rem)] font-medium leading-[1.12] text-white"
+          id="fit-check-heading"
+          className="heading-tight mt-4 text-[clamp(1.85rem,3.5vw,2.7rem)] font-medium leading-[1.12] text-white"
         >
-          Three shifts that turn{' '}
-          <br />
-          missed calls into booked work.
+          What do you actually need?
         </h2>
+        <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] sm:text-[15px]">
+          Pick three quick answers below. We&apos;ll show you the leanest place to start—and which shiny AI tools you can safely skip right now.
+        </p>
       </div>
 
-      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-        {/* Card 1: After-Hours Capture */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
-          <FrostedBackdropFrame
-            imageSrc={ASSETS.heroDusk}
-            objectPosition="object-left"
-          >
-            <div className="w-full rounded-xl border border-white/[0.12] bg-[#0A0D12]/75 p-3.5 backdrop-blur-md">
-              <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-white">
-                  <MessageSquare className="h-3.5 w-3.5 text-[#C25E2C]" aria-hidden="true" />
-                  Web Chat
-                </span>
-                <span className="font-mono tabular-nums">9:40 PM</span>
-              </div>
-              <div className="mt-2.5 rounded-lg bg-white/[0.06] px-3 py-2 text-[11px] leading-snug text-[#E4E4E7]">
-                &ldquo;Do you quote roof leaks in Medford?&rdquo;
-              </div>
-              <div className="mt-2 rounded-lg border border-white/[0.1] bg-[#12161E]/95 px-3 py-2 text-[11px] leading-snug text-white">
-                &ldquo;Yes—share your address &amp; number and we&apos;ll call at 8 AM.&rdquo;
+      {/* 3-step interactive selector */}
+      <div className="mt-10 rounded-2xl border border-white/[0.16] bg-[#12161E] p-6 sm:p-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          {/* Q1: Team Size */}
+          <fieldset className="space-y-3">
+            <legend className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#E07A48]">
+              01 · Team Size
+            </legend>
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Team Size">
+              {FIT_CHECK_TEAM_OPTIONS.map((option) => {
+                const selected = teamSize === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setTeamSize(option.value)}
+                    className={`min-h-[44px] w-full rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-white bg-white text-[#0A0D12]'
+                        : 'border-white/20 bg-[#0A0D12]/70 text-[#E4E4E7] hover:border-white/45 hover:text-white'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Q2: Biggest Daily Headache */}
+          <fieldset className="space-y-3">
+            <legend className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#E07A48]">
+              02 · Biggest Daily Headache
+            </legend>
+            <div
+              className="flex flex-col gap-2"
+              role="radiogroup"
+              aria-label="Biggest Daily Headache"
+            >
+              {FIT_CHECK_HEADACHE_OPTIONS.map((option) => {
+                const selected = headache === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setHeadache(option.value)}
+                    className={`min-h-[44px] w-full rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-white bg-white text-[#0A0D12]'
+                        : 'border-white/20 bg-[#0A0D12]/70 text-[#E4E4E7] hover:border-white/45 hover:text-white'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Q3: Tech Comfort */}
+          <fieldset className="space-y-3">
+            <legend className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#E07A48]">
+              03 · Tech Comfort
+            </legend>
+            <div className="flex flex-col gap-2" role="radiogroup" aria-label="Tech Comfort">
+              {FIT_CHECK_COMFORT_OPTIONS.map((option) => {
+                const selected = comfort === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setComfort(option.value)}
+                    className={`min-h-[44px] w-full rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                      selected
+                        ? 'border-white bg-white text-[#0A0D12]'
+                        : 'border-white/20 bg-[#0A0D12]/70 text-[#E4E4E7] hover:border-white/45 hover:text-white'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+
+        {/* Instant honest two-column recommendation panels */}
+        <div
+          aria-live="polite"
+          data-testid="fit-check-results"
+          className="mt-8 border-t border-white/[0.12] pt-8"
+        >
+          <p className="text-base font-medium text-white sm:text-lg">
+            {result.summaryHeadline}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {/* Left panel: Worth Starting With Right Now */}
+            <div
+              data-testid="fit-check-start-panel"
+              className="flex flex-col justify-between rounded-xl border border-white/25 bg-[#0A0D12]/80 p-6"
+            >
+              <div>
+                <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#E07A48]">
+                  <CheckCircle2 className="h-4 w-4 text-[#C25E2C]" aria-hidden="true" />
+                  <span>Worth Starting With Right Now</span>
+                </div>
+
+                <div className="mt-5 space-y-5">
+                  {result.startWith.map((rec) => (
+                    <div
+                      key={rec.title}
+                      className="border-b border-white/[0.1] pb-5 last:border-b-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A1A1AA]">
+                        <span className="font-mono text-[#E07A48]">{rec.levelLabel}</span>
+                        <span className="font-mono tabular-nums text-[#E4E4E7]">
+                          {rec.typicalCost}
+                        </span>
+                      </div>
+                      <h3 className="mt-1.5 text-base font-medium text-white">
+                        {rec.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#D4D4D8]">
+                        <strong className="font-medium text-white">Why this fits:</strong>{' '}
+                        {rec.whyItFits}
+                      </p>
+                      <div className="mt-4">
+                        <a
+                          href="#pricing"
+                          onClick={() => onSelectPricingGroup?.(rec.pricingGroup)}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white transition-colors"
+                        >
+                          <span>{rec.ctaLabel}</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </FrostedBackdropFrame>
-          <div className="flex flex-1 flex-col p-6">
-            <h3 className="text-[17px] font-medium tracking-[-0.02em] text-white">
-              After-Hours Capture
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-              Visitors asking late-night pricing or service-area questions get accurate answers immediately—and you wake up to a warm lead summary.
-            </p>
-          </div>
-        </article>
 
-        {/* Card 2: Under-60-Sec Reply */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
-          <FrostedBackdropFrame
-            imageSrc={ASSETS.ctaDusk}
-            objectPosition="object-center"
-          >
-            <div className="w-full rounded-xl border border-white/[0.12] bg-[#0A0D12]/75 p-3.5 backdrop-blur-md">
-              <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-white">
-                  <Zap className="h-3.5 w-3.5 text-[#C25E2C]" aria-hidden="true" />
-                  Missed-Call SMS
-                </span>
-                <span className="font-mono tabular-nums text-[#E4E4E7]">0:24s</span>
+            {/* Right panel: Skip These For Now */}
+            <div
+              data-testid="fit-check-skip-panel"
+              className="rounded-xl border border-white/[0.14] bg-[#0D1016] p-6"
+            >
+              <div className="flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#A1A1AA]">
+                <MinusCircle className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
+                <span>Skip These For Now</span>
               </div>
-              <p className="mt-2.5 text-[11px] leading-snug text-[#E4E4E7]">
-                Sorry we missed you—we&apos;re on a job. Text what you need and we&apos;ll reply right after.
-              </p>
-              <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.08] pt-2 text-[10px] font-mono text-[#A1A1AA]">
-                <span className="inline-flex items-center gap-1 text-white">
-                  <Check className="h-3 w-3 text-[#C25E2C]" aria-hidden="true" />
-                  Delivered
-                </span>
-                <span>STOP honored</span>
-              </div>
-            </div>
-          </FrostedBackdropFrame>
-          <div className="flex flex-1 flex-col p-6">
-            <h3 className="text-[17px] font-medium tracking-[-0.02em] text-white">
-              Under-60-Sec Reply
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-              When you can&apos;t answer on a ladder or with a client, an instant text and polite follow-up keeps the caller from dialing the next shop.
-            </p>
-          </div>
-        </article>
 
-        {/* Card 3: Every Quote Tracked */}
-        <article className="flex flex-col overflow-hidden rounded-xl border border-white/[0.14] bg-[#12161E]">
-          <FrostedBackdropFrame
-            imageSrc={ASSETS.heroDusk}
-            objectPosition="object-right"
-          >
-            <div className="w-full rounded-xl border border-white/[0.12] bg-[#0A0D12]/75 p-3.5 backdrop-blur-md">
-              <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
-                <span className="font-medium text-white">Quote Pipeline</span>
-                <span className="font-mono tabular-nums">4 stages</span>
-              </div>
-              <div className="mt-3 space-y-2">
-                {[
-                  { label: 'New', count: '4', pct: '85%' },
-                  { label: 'Quoted', count: '3', pct: '64%' },
-                  { label: 'Booked', count: '2', pct: '48%' },
-                  { label: 'Won', count: '5', pct: '92%' },
-                ].map((stage) => (
-                  <div key={stage.label} className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="text-[#D4D4D8]">{stage.label}</span>
-                      <span className="font-mono tabular-nums text-[#A1A1AA]">
-                        {stage.count}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#94A3B8] to-white"
-                        style={{ width: stage.pct }}
-                      />
-                    </div>
-                  </div>
+              <ul className="mt-5 space-y-4">
+                {result.skipForNow.map((item) => (
+                  <li
+                    key={item.title}
+                    className="border-b border-white/[0.08] pb-4 last:border-b-0 last:pb-0"
+                  >
+                    <p className="text-sm font-medium text-white">{item.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">
+                      {item.reason}
+                    </p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
-          </FrostedBackdropFrame>
-          <div className="flex flex-1 flex-col p-6">
-            <h3 className="text-[17px] font-medium tracking-[-0.02em] text-white">
-              Every Quote Tracked
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
-              See every open estimate move cleanly from New to Quoted, Booked, and Won—so good jobs stop slipping through forgotten text threads.
-            </p>
           </div>
-        </article>
+        </div>
       </div>
     </section>
   );

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { ASSETS, CONTACT_LINKS } from '../data/showcaseContent';
-import { BrandMark } from './BrandMark';
+import { BrandMark, Eyebrow } from './BrandMark';
 
 const NAV_ITEMS = [
-  { label: 'Why Speed', href: '#why-speed' },
-  { label: 'Features', href: '#features' },
-  { label: 'Compare', href: '#compare' },
-  { label: 'Pricing', href: '#pricing' },
+  { label: 'The Data', href: '#the-data' },
+  { label: 'What Do I Need?', href: '#fit-check' },
+  { label: '4 Levels of AI', href: '#ai-spectrum' },
+  { label: 'Use vs. Skip', href: '#use-or-skip' },
+  { label: 'Training & Add-Ons', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ] as const;
 
@@ -45,7 +46,7 @@ export const NavbarAndHero: React.FC = () => {
         Skip to main content
       </a>
 
-      {/* Fixed single-row transparent top navigation */}
+      {/* Fixed single-row top navigation */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
           scrolled || mobileMenuOpen
@@ -53,26 +54,26 @@ export const NavbarAndHero: React.FC = () => {
             : 'bg-transparent border-b border-transparent'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           {/* Left brand mark */}
           <a
             href="#top"
             className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-[-0.02em] text-white whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
           >
             <BrandMark className="w-6 h-6 shrink-0" />
-            <span>KCG Add-Ons</span>
+            <span>KCG AI Field Guide</span>
           </a>
 
           {/* Centered navigation links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-7 text-[13px] font-medium text-[#D4D4D8]"
+            className="hidden xl:flex items-center gap-6 text-[13px] font-medium text-[#D4D4D8]"
           >
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap shrink-0 hover:text-white transition-colors duration-150"
+                className="whitespace-nowrap shrink-0 hover:text-white hover:underline hover:underline-offset-4 transition-colors duration-150"
               >
                 {item.label}
               </a>
@@ -80,7 +81,7 @@ export const NavbarAndHero: React.FC = () => {
           </nav>
 
           {/* Right actions */}
-          <div className="hidden lg:flex items-center gap-5 shrink-0">
+          <div className="hidden xl:flex items-center gap-4 shrink-0">
             <a
               href={CONTACT_LINKS.mainSite}
               target="_blank"
@@ -90,31 +91,31 @@ export const NavbarAndHero: React.FC = () => {
               ← Back to KCG
             </a>
             <a
-              href="#pricing"
+              href="#contact-check"
               className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-white/40 bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white hover:border-white/65 hover:bg-white/[0.12] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
-              Get Started
+              Free 15-Min Check
             </a>
           </div>
 
-          {/* Mobile menu button */}
+          {/* Mobile / tablet menu button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex lg:hidden h-11 w-11 items-center justify-center rounded-lg border border-white/35 bg-white/[0.06] text-white hover:border-white/60 hover:bg-white/[0.12] transition-colors"
+            className="inline-flex xl:hidden h-11 w-11 items-center justify-center rounded-lg border border-white/35 bg-white/[0.06] text-white hover:border-white/60 hover:bg-white/[0.12] transition-colors"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
-        {/* Mobile navigation panel */}
+        {/* Mobile navigation drawer */}
         {mobileMenuOpen && (
           <div
             id="mobile-nav-drawer"
-            className="lg:hidden border-t border-white/[0.08] bg-[#0A0D12]/98 px-5 pb-6 pt-4 backdrop-blur-lg"
+            className="xl:hidden border-t border-white/[0.12] bg-[#0A0D12]/98 px-5 pb-6 pt-4 backdrop-blur-lg"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
@@ -122,26 +123,26 @@ export const NavbarAndHero: React.FC = () => {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-3 text-base font-medium text-[#E4E4E7] hover:bg-white/[0.05] hover:text-white transition-colors"
+                  className="rounded-lg px-3 py-3 text-base font-medium text-[#E4E4E7] hover:bg-white/[0.06] hover:text-white transition-colors"
                 >
                   {item.label}
                 </a>
               ))}
-              <div className="my-3 h-px bg-white/[0.09]" />
+              <div className="my-3 h-px bg-white/[0.12]" />
               <a
                 href={CONTACT_LINKS.mainSite}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg px-3 py-3 text-sm font-medium text-[#A1A1AA] hover:text-white transition-colors"
+                className="rounded-lg px-3 py-3 text-sm font-medium text-[#D4D4D8] hover:text-white transition-colors"
               >
                 ← Back to KCG
               </a>
               <a
-                href="#pricing"
+                href="#contact-check"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#0A0D12] hover:bg-white/90 transition-colors"
+                className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#B35224] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C25E2C] transition-colors"
               >
-                Get Started
+                Free 15-Min Check
               </a>
             </nav>
           </div>
@@ -169,13 +170,12 @@ export const NavbarAndHero: React.FC = () => {
               className="h-full w-full object-cover object-center opacity-90"
             />
           )}
-          {/* Top readability scrim + warm copper twilight atmosphere + seamless obsidian bottom fade */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(10,13,18,0.72) 0%, rgba(14,20,30,0.48) 38%, rgba(10,13,18,0.28) 60%, rgba(10,13,18,0.85) 85%, #0A0D12 100%)',
+                'linear-gradient(180deg, rgba(10,13,18,0.76) 0%, rgba(14,20,30,0.52) 38%, rgba(10,13,18,0.34) 60%, rgba(10,13,18,0.88) 85%, #0A0D12 100%)',
             }}
           />
           <div
@@ -183,7 +183,7 @@ export const NavbarAndHero: React.FC = () => {
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 68% 42% at 50% 34%, rgba(10,13,18,0.52) 0%, rgba(10,13,18,0) 75%)',
+                'radial-gradient(ellipse 72% 48% at 50% 36%, rgba(10,13,18,0.6) 0%, rgba(10,13,18,0) 78%)',
             }}
           />
           <div
@@ -192,22 +192,28 @@ export const NavbarAndHero: React.FC = () => {
           />
         </div>
 
-        {/* Hero core copy — positioned in upper twilight sky above copper horizon matching cinematic reference */}
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-start px-5 pt-28 pb-20 text-center sm:px-8 sm:pt-36">
-          <h1 className="heading-tight text-[clamp(2.4rem,5.4vw,4.35rem)] font-medium leading-[1.06] text-white">
-            Never lose a job{' '}
-            <br />
-            to a missed call.
+        {/* Hero core copy */}
+        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pt-28 pb-16 text-center sm:px-8 sm:pt-32">
+          <Eyebrow label="KCG CONSULTING · PRACTICAL AI GUIDE" align="center" />
+          <h1 className="heading-tight mt-5 max-w-3xl text-[clamp(2.15rem,4.6vw,3.75rem)] font-medium leading-[1.08] text-white">
+            See what AI actually does for a small business—and what you can safely skip.
           </h1>
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[#E4E4E7] sm:text-base">
-            KCG Consulting&apos;s two optional automation add-ons answer after-hours leads in seconds and organize every text, email, and quote in one calm workspace.
+          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-[#E4E4E7] sm:text-base">
+            No hype, no bloated software stacks. Real cited data, hands-on tools from a personal AI assistant for every worker up to full automated growth systems, and plain-English local guidance.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
             <a
-              href="#how-it-works"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-white px-6 py-2.5 text-sm font-semibold text-[#0A0D12] shadow-sm hover:bg-white/90 transition-colors duration-150 whitespace-nowrap shrink-0"
+              href="#fit-check"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#B35224] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#C25E2C] transition-colors duration-150 whitespace-nowrap shrink-0"
             >
-              Explore the Add-Ons
+              <span>Take the 30-Second Fit Check</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="#ai-spectrum"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 bg-[#0A0D12]/60 px-6 py-2.5 text-sm font-medium text-white backdrop-blur-sm hover:border-white/65 hover:bg-[#0A0D12]/80 transition-colors duration-150 whitespace-nowrap shrink-0"
+            >
+              Explore the 4 Levels of AI
             </a>
           </div>
         </div>
@@ -215,15 +221,15 @@ export const NavbarAndHero: React.FC = () => {
         {/* Bottom-pinned scroll indicator */}
         <div className="relative z-10 flex flex-col items-center pb-8 sm:pb-10">
           <a
-            href="#why-speed"
-            className="group inline-flex flex-col items-center gap-2 text-[#A1A1AA] hover:text-white transition-colors"
-            aria-label="Scroll to discover why speed matters"
+            href="#the-data"
+            className="group inline-flex flex-col items-center gap-2 text-[#D4D4D8] hover:text-white transition-colors"
+            aria-label="Scroll to see the verified 2025-2026 data"
           >
             <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em]">
-              Scroll to discover
+              Scroll to the data
             </span>
             <ChevronDown
-              className="h-4 w-4 text-[#A1A1AA] group-hover:text-white animate-gentle-chevron"
+              className="h-4 w-4 text-[#D4D4D8] group-hover:text-white animate-gentle-chevron"
               aria-hidden="true"
             />
           </a>

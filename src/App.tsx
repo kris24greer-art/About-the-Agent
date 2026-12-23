@@ -1,59 +1,123 @@
-import { Suspense, lazy, useCallback, useRef, useState } from 'react';
-import { BentoAndCompareSection } from './components/BentoAndCompareSection';
-import { ClosingCtaAndFooter } from './components/ClosingCtaAndFooter';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import type { LegalTabId } from './components/LegalModal';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Flame, Snowflake } from 'lucide-react';
 import { NavbarAndHero } from './components/NavbarAndHero';
-import { PricingAndFaqSection } from './components/PricingAndFaqSection';
 import { ProofStatsSection } from './components/ProofStatsSection';
+import { HowItWorksSection } from './components/HowItWorksSection';
 import { StickyShowcaseSection } from './components/StickyShowcaseSection';
+import { BentoAndCompareSection } from './components/BentoAndCompareSection';
 import { WorkflowScenariosSection } from './components/WorkflowScenariosSection';
-import type { PricingGroupTab } from './utils/showcaseLogic';
+import { PricingAndFaqSection } from './components/PricingAndFaqSection';
+import { ClosingCtaAndFooter } from './components/ClosingCtaAndFooter';
+import type { LegalTabId } from './components/LegalModal';
+import type { GuidePathId } from './utils/showcaseLogic';
 
 const LegalModal = lazy(() =>
-  import('./components/LegalModal').then((mod) => ({ default: mod.LegalModal })),
+  import('./components/LegalModal').then((module) => ({ default: module.LegalModal })),
 );
 
-export default function App() {
+export function App() {
+  const [activePath, setActivePath] = useState<GuidePathId>('path1');
+  const [showFloatingSwitcher, setShowFloatingSwitcher] = useState(false);
   const [legalOpen, setLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTabId>('privacy');
-  const [activePricingGroup, setActivePricingGroup] =
-    useState<PricingGroupTab>('training');
-  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const lastLegalTriggerRef = useRef<HTMLButtonElement | null>(null);
 
-  const handleOpenLegal = useCallback(
-    (tab: LegalTabId, triggerEl: HTMLButtonElement | null) => {
-      lastTriggerRef.current = triggerEl;
-      setLegalTab(tab);
-      setLegalOpen(true);
-    },
-    [],
-  );
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingSwitcher(window.scrollY > 560);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleSelectPath = useCallback((path: GuidePathId, scrollToJourney = false) => {
+    setActivePath(path);
+    if (scrollToJourney) {
+      const target = document.getElementById('path-journey');
+      if (target) {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+  }, []);
+
+  const handleOpenLegal = useCallback((tab: LegalTabId, triggerEl: HTMLButtonElement | null) => {
+    lastLegalTriggerRef.current = triggerEl;
+    setLegalTab(tab);
+    setLegalOpen(true);
+  }, []);
 
   const handleCloseLegal = useCallback(() => {
     setLegalOpen(false);
-    requestAnimationFrame(() => {
-      lastTriggerRef.current?.focus();
+    window.requestAnimationFrame(() => {
+      lastLegalTriggerRef.current?.focus();
     });
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0D12] text-white">
+    <div className="min-h-screen bg-[#0A0D12] text-white antialiased">
       <NavbarAndHero />
 
-      <main id="main-content" className="relative">
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <ProofStatsSection />
-        <HowItWorksSection onSelectPricingGroup={setActivePricingGroup} />
-        <StickyShowcaseSection onSelectPricingGroup={setActivePricingGroup} />
-        <BentoAndCompareSection />
+        <HowItWorksSection activePath={activePath} onSelectPath={handleSelectPath} />
+        <StickyShowcaseSection
+          activePath={activePath}
+          onSelectPath={(path) => handleSelectPath(path, false)}
+        />
+        <BentoAndCompareSection
+          activePath={activePath}
+          onSelectPath={(path) => handleSelectPath(path, false)}
+        />
         <WorkflowScenariosSection />
         <PricingAndFaqSection
-          activeGroup={activePricingGroup}
-          onChangeGroup={setActivePricingGroup}
-          onOpenLegal={handleOpenLegal}
+          activePath={activePath}
+          onSelectPath={(path) => handleSelectPath(path, false)}
         />
-        <ClosingCtaAndFooter onOpenLegal={handleOpenLegal} />
       </main>
+
+      <ClosingCtaAndFooter onOpenLegal={handleOpenLegal} />
+
+      {/* Sticky Floating Compact Path Switcher Pill */}
+      {showFloatingSwitcher && (
+        <div
+          role="region"
+          aria-label="Quick path switcher"
+          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 px-3"
+        >
+          <div className="inline-flex h-11 items-center gap-1 rounded-full border border-white/20 bg-[#0A0D12]/92 p-1 shadow-[0_12px_36px_rgba(0,0,0,0.65)] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() => handleSelectPath('path1', false)}
+              aria-pressed={activePath === 'path1'}
+              className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:px-3.5 ${
+                activePath === 'path1'
+                  ? 'bg-[#B35224] text-white'
+                  : 'text-[#D4D4D8] hover:text-white'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Path 1: Training</span>
+              <span className="hidden sm:inline">Path 1: Team Training</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectPath('path2', false)}
+              aria-pressed={activePath === 'path2'}
+              className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors sm:px-3.5 ${
+                activePath === 'path2'
+                  ? 'bg-[#2563EB] text-white'
+                  : 'text-[#D4D4D8] hover:text-white'
+              }`}
+            >
+              <Snowflake className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">Path 2: Websites</span>
+              <span className="hidden sm:inline">Path 2: Websites &amp; Auto</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {legalOpen && (
         <Suspense fallback={null}>
@@ -68,3 +132,5 @@ export default function App() {
     </div>
   );
 }
+
+export default App;

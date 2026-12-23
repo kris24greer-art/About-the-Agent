@@ -1,3 +1,5 @@
+export type GuidePathId = 'path1' | 'path2';
+
 export type PipelineStage = 'All' | 'New' | 'Quoted' | 'Booked' | 'Won';
 
 export interface PipelineLead {
@@ -12,36 +14,48 @@ export interface PipelineLead {
   autoReply: string;
 }
 
-export interface AddOnPricingSpec {
-  id: 'ai-receptionist' | 'operations-autopilot';
-  name: string;
-  setupFee: number;
-  monthlyFee: number;
-  billingNote: string;
-}
-
-export const LOCKED_ADDON_PRICING: readonly AddOnPricingSpec[] = [
-  {
-    id: 'ai-receptionist',
-    name: '24/7 AI Receptionist',
-    setupFee: 400,
-    monthlyFee: 99,
-    billingNote: 'Flat monthly rate — voice calling 100% optional',
-  },
-  {
-    id: 'operations-autopilot',
-    name: 'Operations Autopilot',
-    setupFee: 500,
-    monthlyFee: 149,
-    billingNote: 'Flat monthly rate — unified SMS, email, pipeline & reviews',
-  },
-] as const;
-
-export const TRAINING_PRICING_SPECS = [
+export const PATH1_TRAINING_SPECS = [
   { id: 'small-team', label: 'Small Team (1–5 people)', sprintFee: 750, monthlyFee: 199 },
   { id: 'growing-team', label: 'Growing Team (6–15 people)', sprintFee: 1495, monthlyFee: 349 },
   { id: 'larger-team', label: 'Larger / Multi-Location (16+ people)', sprintFee: 2495, monthlyFee: 595 },
 ] as const;
+
+export const PATH2_WEBSITE_AUTOMATION_SPECS = [
+  {
+    id: 'tier-1-essential',
+    name: 'Tier 1 — Essential Website',
+    standardSetup: 1295,
+    foundingSetup: 495,
+    monthlyFee: 149,
+  },
+  {
+    id: 'tier-2-growth',
+    name: 'Tier 2 — Growth Website + Instant Lead Reply',
+    standardSetup: 1995,
+    foundingSetup: 995,
+    monthlyFee: 349,
+  },
+  {
+    id: 'operations-autopilot',
+    name: 'Operations Autopilot (Optional Add-On)',
+    standardSetup: 500,
+    foundingSetup: 500,
+    monthlyFee: 149,
+  },
+  {
+    id: 'tier-3-authority',
+    name: 'Tier 3 — Full Local Authority (Custom)',
+    standardSetup: 3995,
+    foundingSetup: 2995,
+    monthlyFee: 895,
+  },
+] as const;
+
+export const CLIENT_BUNDLE_PERK = {
+  sprintDiscount: 250,
+  smallTeamMonthlyRegular: 199,
+  smallTeamMonthlyBundled: 149,
+} as const;
 
 export type TeamSizeOption = 'solo' | 'small-2-5' | 'growing-6-15' | 'larger-16-plus';
 export type DailyHeadacheOption =
@@ -57,212 +71,215 @@ export interface FitCheckAnswers {
   comfort: TechComfortOption;
 }
 
-export type PricingGroupTab = 'training' | 'addons';
-
-export interface FitRecommendation {
-  levelLabel: string;
-  title: string;
-  typicalCost: string;
-  whyItFits: string;
-  ctaLabel: string;
-  pricingGroup: PricingGroupTab;
-}
-
-export interface FitSkipItem {
-  title: string;
-  reason: string;
+export interface FitBadgeItem {
+  label: string;
+  detail: string;
 }
 
 export interface FitCheckResult {
+  recommendedPath: GuidePathId;
+  recommendedPathTitle: string;
   summaryHeadline: string;
-  startWith: readonly FitRecommendation[];
-  skipForNow: readonly FitSkipItem[];
+  useRightNow: readonly FitBadgeItem[];
+  skipForNow: readonly FitBadgeItem[];
 }
 
 /**
- * Pure deterministic evaluator for the 30-Second "What Do You Actually Need?" self-check.
- * Always recommends the leanest practical starting point and calls out what to skip.
+ * Pure deterministic evaluator for the 30-Second Visual Fit Check.
+ * Routes businesses cleanly to Path 1 (Team AI Training) or Path 2 (Websites & Automation),
+ * highlighting what to use right now and what to skip for now.
  */
 export function evaluateFitCheck(answers: FitCheckAnswers): FitCheckResult {
   const { teamSize, headache, comfort } = answers;
   const isSmallOrSolo = teamSize === 'solo' || teamSize === 'small-2-5';
-  const isGrowing = teamSize === 'growing-6-15';
   const isLarger = teamSize === 'larger-16-plus';
 
-  const level1Training: FitRecommendation = isLarger
-    ? {
-        levelLabel: 'Level 1 · Team Rollout',
-        title: 'Paid Business AI Plan + Multi-Department Launch Sprint',
-        typicalCost: '$20–$200/mo software + from $2,495 sprint / from $595/mo',
-        whyItFits:
-          'Gets every department onto private business AI accounts with split-department workshops and clear rules on client data.',
-        ctaLabel: 'See Training Pricing',
-        pricingGroup: 'training',
-      }
-    : isGrowing
-      ? {
-          levelLabel: 'Level 1 · Recommended for 6–15 Staff',
-          title: 'Paid Business AI Plan + Growing Team Launch Sprint',
-          typicalCost: '$20–$200/mo software + $1,495 sprint / $349/mo advisory',
-          whyItFits:
-            'Trains your managers and AI champions on real estimates, PDFs, and emails in one week without pulling everyone off the floor all day.',
-          ctaLabel: 'See Team Training',
-          pricingGroup: 'training',
-        }
-      : {
-          levelLabel: 'Level 1 · Start Lean',
-          title: 'Paid Personal AI Plan + Small Team Launch Sprint',
-          typicalCost: '$20–$200/mo software + $750 sprint (optional $199/mo)',
-          whyItFits:
-            'Keeps company and client info out of public model training while turning messy voice notes, PDFs, and client emails into 10-minute tasks.',
-          ctaLabel: 'See Small Team Sprint',
-          pricingGroup: 'training',
-        };
-
-  const level2Receptionist: FitRecommendation = {
-    levelLabel: 'Level 2 · Lead Capture',
-    title: '24/7 AI Receptionist & Instant Lead Reply',
-    typicalCost: '$400 setup + $99/mo flat',
-    whyItFits:
-      'Answers after-hours web questions and sends plain-English missed-call replies in under 60 seconds—with voice bots kept off unless you ask.',
-    ctaLabel: 'See Receptionist Details',
-    pricingGroup: 'addons',
-  };
-
-  const level3Autopilot: FitRecommendation = {
-    levelLabel: 'Level 3 · Pipeline & Follow-Up',
-    title: 'Operations Autopilot',
-    typicalCost: '$500 setup + $149/mo flat',
-    whyItFits:
-      'Puts every text, email, dormant quote nudge, and Google review request in one board so good bids stop disappearing in personal phones.',
-    ctaLabel: 'See Operations Autopilot',
-    pricingGroup: 'addons',
-  };
-
-  const level4Authority: FitRecommendation = {
-    levelLabel: 'Level 4 · Connected Growth System',
-    title: 'Tier 3 — Full Local Authority',
-    typicalCost: 'From $2,995 Founding Setup + from $895/mo',
-    whyItFits:
-      'Connects your site, intake docs, staff SOP lookup, Operations Autopilot, and local SEO KPIs into one system so you scale without doubling admin payroll.',
-    ctaLabel: 'See Full System Scope',
-    pricingGroup: 'addons',
-  };
-
-  const startWith: FitRecommendation[] = [];
-  const skipForNow: FitSkipItem[] = [];
-  let summaryHeadline = 'Start with practical daily habits before buying heavy software.';
-
   if (headache === 'admin-paperwork') {
-    startWith.push(level1Training);
-    if (!isSmallOrSolo && comfort === 'connected-systems') {
-      startWith.push(level3Autopilot);
-      summaryHeadline = 'Fix daily paperwork first, then connect follow-up across the team.';
-    } else {
-      summaryHeadline = 'Keep it simple: a private paid AI plan and real team workflows will pay off fastest.';
-    }
-    skipForNow.push(
-      {
-        title: 'Skip autonomous AI cold-calling bots',
-        reason: 'They sound pushy, annoy local customers, and do nothing to cut your evening admin work.',
-      },
-      {
-        title: 'Skip building custom software right now',
-        reason: 'Wait until your team uses a $20/seat paid business AI plan consistently every week.',
-      },
-    );
-    if (isSmallOrSolo || comfort === 'dead-simple') {
-      skipForNow.push({
-        title: 'Skip complex enterprise CRMs',
-        reason: 'Heavy 40-tab CRMs create more data entry than they save when you just need cleaner estimates and replies.',
-      });
-    }
-  } else if (headache === 'missed-calls') {
-    startWith.push(level2Receptionist);
-    if (comfort === 'connected-systems' && !isSmallOrSolo) {
-      startWith.push(level3Autopilot);
-      summaryHeadline = 'Stop losing calls on the job, and route every reply straight into one team inbox.';
-    } else {
-      startWith.push(level1Training);
-      summaryHeadline = 'Catch every missed call automatically, and save hours on back-office writing.';
-    }
-    skipForNow.push(
-      {
-        title: 'Skip pushy daytime AI voice bots',
-        reason: 'Local callers prefer a quick, honest text or real callback over getting trapped in a synthetic phone tree.',
-      },
-      {
-        title: 'Skip full custom dashboards for now',
-        reason: 'Fix the front-door lead leak first before spending thousands on multi-system reporting.',
-      },
-    );
-    if (isSmallOrSolo) {
-      skipForNow.push({
-        title: 'Skip multi-department software rollouts',
-        reason: 'You do not need enterprise seat licenses when one clean inbox and instant text-back solves the leak.',
-      });
-    }
-  } else if (headache === 'dropped-quotes') {
-    startWith.push(level3Autopilot);
-    if (comfort === 'dead-simple' && isSmallOrSolo) {
-      startWith.push(level1Training);
-      summaryHeadline = 'Put every quote in one four-stage board and let polite follow-ups run on schedule.';
-    } else if (isLarger && comfort === 'connected-systems') {
-      startWith.push(level4Authority);
-      summaryHeadline = 'Unify quote tracking now and connect intake, SOPs, and reporting across locations.';
-    } else {
-      startWith.push(level2Receptionist);
-      summaryHeadline = 'Capture leads fast and keep every quote moving from New to Won in one inbox.';
-    }
-    skipForNow.push(
-      {
-        title: 'Skip bloated enterprise CRMs',
-        reason: 'If nobody updates a 15-field form in the truck, the data rots in a month. Stick to four plain stages.',
-      },
-      {
-        title: 'Skip AI social media auto-posters',
-        reason: 'Generic daily AI posts rarely bring local jobs—following up on the quotes already in your inbox pays immediately.',
-      },
-    );
-    if (comfort !== 'connected-systems') {
-      skipForNow.push({
-        title: 'Skip custom API integrations for now',
-        reason: 'Master one unified SMS/email inbox before wiring together five different apps.',
-      });
-    }
-  } else {
-    // scaling-ops
-    startWith.push(level1Training);
-    if (isLarger || (isGrowing && comfort === 'connected-systems')) {
-      startWith.push(level4Authority);
-      summaryHeadline = 'Standardize how your staff uses AI, then connect your core intake, SOPs, and KPIs.';
-    } else {
-      startWith.push(level3Autopilot);
-      summaryHeadline = 'Get everyone on the same playbook first, then automate follow-up and reviews.';
-    }
-    skipForNow.push(
-      {
-        title: 'Skip free consumer AI accounts for staff',
-        reason: 'Free tiers can train on pasted customer invoices and estimates—always use a paid business workspace.',
-      },
-      {
-        title: 'Skip one-off "AI magic" tool subscriptions',
-        reason: 'Most small businesses already juggle 10 disconnected apps; adding random shiny tools slows teams down.',
-      },
-    );
-    if (comfort === 'dead-simple') {
-      skipForNow.push({
-        title: 'Skip full-stack custom automation on Day 1',
-        reason: 'Run a 1-week team sprint first so your managers know which bottlenecks are actually worth automating.',
-      });
-    }
+    const sprintTier = isLarger
+      ? 'Multi-Department Launch Sprint (from $2,495 + from $595/mo)'
+      : teamSize === 'growing-6-15'
+        ? 'Growing Team Launch Sprint ($1,495 + $349/mo)'
+        : 'Small Team Launch Sprint ($750 + $199/mo)';
+
+    return {
+      recommendedPath: 'path1',
+      recommendedPathTitle: 'Path 1 · AI Team Training & Monthly Advisory',
+      summaryHeadline:
+        'Keep your current site. Start with private paid AI accounts and hands-on team workflows.',
+      useRightNow: [
+        {
+          label: 'Paid Business AI Plan ($20–$200/mo)',
+          detail: 'Keeps client names, estimates, and invoices private and out of public training.',
+        },
+        {
+          label: sprintTier,
+          detail: 'Trains your crew on real voice-to-estimate, PDF summary, and reply habits in 1 week.',
+        },
+      ],
+      skipForNow: [
+        {
+          label: 'Full website rebuild',
+          detail: 'Do not rebuild a working site when evening paperwork is your main bottleneck.',
+        },
+        {
+          label: 'Autonomous AI cold-calling bots',
+          detail: 'Pushy voice bots annoy local customers and save zero office admin time.',
+        },
+        {
+          label: 'Complex enterprise CRMs',
+          detail: 'Wait until your team uses a $20/seat paid AI plan consistently each week.',
+        },
+      ],
+    };
+  }
+
+  if (headache === 'missed-calls') {
+    return {
+      recommendedPath: 'path2',
+      recommendedPathTitle: 'Path 2 · Done-For-You Websites & Automation',
+      summaryHeadline:
+        'Stop losing calls on the job with a conversion site and 60-second Instant Lead Reply.',
+      useRightNow: [
+        {
+          label: 'Tier 2 — Growth Website + Instant Lead Reply',
+          detail: 'Answers missed calls and web forms in under 60 seconds with plain-English SMS (voice bots OFF).',
+        },
+        {
+          label: isSmallOrSolo
+            ? 'Paid Personal AI Plan ($20/mo)'
+            : 'Operations Autopilot Add-On (+$149/mo)',
+          detail: isSmallOrSolo
+            ? 'Clean up job notes and quotes between stops without adding complex apps.'
+            : 'Keep every missed-call text and email reply inside one shared team inbox.',
+        },
+      ],
+      skipForNow: [
+        {
+          label: 'Pushy daytime AI voice bots',
+          detail: 'Local callers prefer a fast, honest text or real callback over a synthetic voice menu.',
+        },
+        {
+          label: 'Custom multi-location dashboards',
+          detail: 'Plug the missed-call leak first before investing in executive reporting.',
+        },
+      ],
+    };
+  }
+
+  if (headache === 'dropped-quotes') {
+    return {
+      recommendedPath: 'path2',
+      recommendedPathTitle: 'Path 2 · Done-For-You Websites & Automation',
+      summaryHeadline:
+        'Put every open quote in one visual funnel so polite follow-ups run automatically.',
+      useRightNow: [
+        {
+          label: 'Operations Autopilot ($500 setup + $149/mo)',
+          detail: 'Visual New → Quoted → Booked → Won pipeline, unified SMS/email inbox, and dormant quote revival.',
+        },
+        {
+          label:
+            isLarger && comfort === 'connected-systems'
+              ? 'Tier 3 — Full Local Authority'
+              : 'Tier 2 — Growth Website + Instant Lead Reply',
+          detail:
+            isLarger && comfort === 'connected-systems'
+              ? 'Connects multi-location intake, SOP lookup, and executive KPIs under one roof.'
+              : 'Pairs instant lead capture with quote nudges and automated Google review requests.',
+        },
+      ],
+      skipForNow: [
+        {
+          label: 'Bloated 40-tab enterprise CRMs',
+          detail: 'If field staff will not update it from the truck, stick to four clean deal stages.',
+        },
+        {
+          label: 'AI social media auto-posters',
+          detail: 'Following up on quotes already in your inbox pays back far faster than daily generic posts.',
+        },
+      ],
+    };
+  }
+
+  // scaling-ops
+  const recommendPath2 = comfort === 'connected-systems' && isLarger;
+  if (recommendPath2) {
+    return {
+      recommendedPath: 'path2',
+      recommendedPathTitle: 'Path 2 · Done-For-You Websites & Automation',
+      summaryHeadline:
+        'Connect your website, Operations Autopilot, internal SOP bot, and KPI dashboard.',
+      useRightNow: [
+        {
+          label: 'Tier 3 — Full Local Authority (Custom)',
+          detail: 'Ties multi-location intake, Staff SOP/Pricing Bot, Operations Autopilot, and local SEO together.',
+        },
+        {
+          label: 'Client Bundle Perk: $250 Off Launch Sprint',
+          detail: 'Layer Path 1 team training at a client discount so staff actually use the new tools.',
+        },
+      ],
+      skipForNow: [
+        {
+          label: 'Free consumer AI logins for staff',
+          detail: 'Free tiers risk exposing private customer records to public model training.',
+        },
+        {
+          label: '10 disconnected single-purpose apps',
+          detail: 'Consolidate into one connected hub instead of paying for overlapping subscriptions.',
+        },
+      ],
+    };
   }
 
   return {
-    summaryHeadline,
-    startWith: startWith.slice(0, 2),
-    skipForNow: skipForNow.slice(0, 3),
+    recommendedPath: 'path1',
+    recommendedPathTitle: 'Path 1 · AI Team Training & Monthly Advisory',
+    summaryHeadline:
+      'Get managers and staff on one shared AI playbook before wiring complex custom systems.',
+    useRightNow: [
+      {
+        label:
+          teamSize === 'growing-6-15'
+            ? 'Growing Team Launch Sprint ($1,495 + $349/mo)'
+            : isLarger
+              ? 'Multi-Department Launch Sprint (from $2,495 + from $595/mo)'
+              : 'Small Team Launch Sprint ($750 + $199/mo)',
+        detail: 'Live hands-on team workshops + Company Prompt Playbook + monthly AI updates.',
+      },
+      {
+        label: 'Paid Business AI Workspace ($20–$200/mo)',
+        detail: 'Standardizes company prompts and keeps sensitive estimates inside a private vault.',
+      },
+    ],
+    skipForNow: [
+      {
+        label: 'Custom software builds on Day 1',
+        detail: 'Run a 1-week sprint first so managers know which bottlenecks are truly worth automating.',
+      },
+      {
+        label: 'Random shiny AI subscriptions',
+        detail: 'Use KCG "Before You Buy" veto power instead of stacking 10 disconnected apps.',
+      },
+    ],
   };
+}
+
+/**
+ * Computes subtle 3D CSS perspective transform values from a card's normalized viewport offset (-1..1).
+ * Keeps tilts restrained (max ±3.5deg rotateX) so text stays razor-sharp and scroll stays native.
+ */
+export function computeScroll3DTransform(normalizedOffset: number): {
+  rotateXDeg: number;
+  translateZPx: number;
+  scale: number;
+} {
+  const clamped = Math.max(-1, Math.min(1, normalizedOffset));
+  const absOffset = Math.abs(clamped);
+  const rotateXDeg = Number((-clamped * 3.2).toFixed(2));
+  const translateZPx = Number((-absOffset * 18).toFixed(1));
+  const scale = Number((1 - absOffset * 0.025).toFixed(4));
+  return { rotateXDeg, translateZPx, scale };
 }
 
 export interface ContactCheckFormValues {
@@ -297,17 +314,11 @@ export function isContactCheckValid(errors: ContactCheckFormErrors): boolean {
   return !errors.name && !errors.businessAndTeam && !errors.biggestTimeWaster;
 }
 
-/**
- * Smooth cubic ease-out curve for scroll-triggered stat count-ups.
- */
 export function easeOutCubic(progress: number): number {
   const clamped = Math.min(1, Math.max(0, progress));
   return 1 - Math.pow(1 - clamped, 3);
 }
 
-/**
- * Interpolates a display metric from 0 to target using easeOutCubic.
- */
 export function interpolateStatValue(
   target: number,
   rawProgress: number,
@@ -322,17 +333,13 @@ export function interpolateStatValue(
   return Math.round(value * factor) / factor;
 }
 
-/**
- * Formats an interpolated stat value with its unit suffix (e.g. "33%", "82%", "78%").
- */
 export function formatStatDisplay(value: number, suffix: string): string {
   return `${value}${suffix}`;
 }
 
 /**
- * Oregon HB 3865 quiet-hours guard for automated promotional/follow-up SMS:
+ * Oregon HB 3865 quiet-hours guard for automated follow-up SMS:
  * Permitted daytime window is 8:30 AM to 7:30 PM PT (510..1169 minutes).
- * Anything before 8:30 AM or at/after 7:30 PM PT is within quiet hours.
  */
 export function isWithinOregonQuietHours(
   localHour24: number,
@@ -346,10 +353,6 @@ export function isWithinOregonQuietHours(
 
 export type SmsDispatchDecision = 'blocked-stop' | 'queued-quiet-hours' | 'send-now';
 
-/**
- * Determines whether an automated follow-up SMS may send immediately,
- * must queue until 8:30 AM PT, or must remain permanently suppressed on STOP.
- */
 export function getSmsDispatchDecision(
   localHour24: number,
   recipientOptedOut: boolean,
@@ -364,9 +367,6 @@ export function getSmsDispatchDecision(
   return 'send-now';
 }
 
-/**
- * Filters pipeline leads by stage while preserving deterministic order.
- */
 export function filterLeadsByStage(
   leads: readonly PipelineLead[],
   stage: PipelineStage,
@@ -377,9 +377,6 @@ export function filterLeadsByStage(
   return leads.filter((lead) => lead.stage === stage);
 }
 
-/**
- * Computes exact per-stage lead counts for pipeline stage progress bars.
- */
 export function getPipelineStageCounts(
   leads: readonly PipelineLead[],
 ): Record<Exclude<PipelineStage, 'All'>, number> {
@@ -395,9 +392,6 @@ export function getPipelineStageCounts(
   return counts;
 }
 
-/**
- * Toggles an accordion FAQ item open or closed.
- */
 export function toggleFaqSelection(
   currentOpenId: string | null,
   clickedId: string,
@@ -405,9 +399,6 @@ export function toggleFaqSelection(
   return currentOpenId === clickedId ? null : clickedId;
 }
 
-/**
- * Formats USD integer pricing consistently (e.g., 400 -> "$400").
- */
 export function formatUsd(amount: number): string {
   return `$${amount.toLocaleString('en-US')}`;
 }

@@ -1,83 +1,76 @@
 import React from 'react';
-import { USE_OR_SKIP_MATRIX } from '../data/showcaseContent';
+import { ArrowRight, Ban } from 'lucide-react';
+import { PATH1_SKIP_ITEMS, PATH2_SKIP_ITEMS } from '../data/showcaseContent';
+import type { GuidePathId } from '../utils/showcaseLogic';
 import { Eyebrow } from './BrandMark';
 
-export const BentoAndCompareSection: React.FC = () => {
+interface BentoAndCompareSectionProps {
+  activePath: GuidePathId;
+  onSelectPath: (path: GuidePathId) => void;
+}
+
+export const BentoAndCompareSection: React.FC<BentoAndCompareSectionProps> = ({
+  activePath,
+  onSelectPath,
+}) => {
+  const isPath1 = activePath === 'path1';
+  const items = isPath1 ? PATH1_SKIP_ITEMS : PATH2_SKIP_ITEMS;
+
   return (
     <section
-      id="use-or-skip"
-      aria-labelledby="use-or-skip-heading"
-      className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28"
+      aria-labelledby="skip-strip-heading"
+      className="border-t border-white/[0.08] bg-[#0A0D12] py-16 sm:py-20"
     >
-      <div className="max-w-2xl">
-        <Eyebrow label="Use It vs. Skip It" />
-        <h2
-          id="use-or-skip-heading"
-          className="heading-tight mt-4 text-[clamp(1.85rem,3.6vw,2.75rem)] font-medium leading-[1.12] text-white"
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div
+          className={`rounded-2xl border bg-[#12161E] p-6 sm:p-8 ${
+            isPath1 ? 'border-[#C25E2C]/40' : 'border-[#38BDF8]/40'
+          }`}
         >
-          An honest filter before you spend a dollar.
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] sm:text-[15px]">
-          Every AI level has a clear job—and a clear reason to leave it on the shelf. Check the &ldquo;Skip This If…&rdquo; box on each card before buying anything.
-        </p>
-      </div>
-
-      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {USE_OR_SKIP_MATRIX.map((card) => (
-          <article
-            key={card.id}
-            data-testid={`use-or-skip-${card.id}`}
-            className="flex flex-col justify-between rounded-2xl border border-white/[0.16] bg-[#12161E] p-6"
-          >
-            <div>
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#E07A48]">
-                {card.levelNumber}
-              </p>
-              <h3 className="heading-tight mt-2 text-lg font-medium leading-snug text-white">
-                {card.title}
-              </h3>
-
-              <dl className="mt-5 space-y-4 border-t border-white/[0.1] pt-4 text-sm">
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA]">
-                    Best For
-                  </dt>
-                  <dd className="mt-1 text-[13px] leading-relaxed text-[#E4E4E7]">
-                    {card.bestFor}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA]">
-                    Typical Cost
-                  </dt>
-                  <dd className="mt-1 font-mono text-xs leading-relaxed tabular-nums text-white">
-                    {card.typicalCost}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#A1A1AA]">
-                    Time Saved / Impact
-                  </dt>
-                  <dd className="mt-1 text-[13px] leading-relaxed text-[#D4D4D8]">
-                    {card.timeSavedImpact}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* Prominent copper-bordered "Skip This If..." block */}
-            <div className="mt-6 rounded-xl border border-[#C25E2C] bg-[#C25E2C]/[0.1] p-4">
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#E07A48]">
-                Skip This If…
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#E4E4E7]">
-                {card.skipIf}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <Eyebrow accent={isPath1 ? 'copper' : 'alpine'}>
+                Straight Talk · What to Skip
+              </Eyebrow>
+              <h2
+                id="skip-strip-heading"
+                className="heading-tight mt-3 text-2xl font-bold text-white sm:text-3xl"
+              >
+                {isPath1
+                  ? 'Skip these if you are starting on Path 1.'
+                  : 'Skip these if you are starting on Path 2.'}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
+                Half of practical AI advisory is telling you what not to spend money on yet.
               </p>
             </div>
-          </article>
-        ))}
+
+            <button
+              type="button"
+              onClick={() => onSelectPath(isPath1 ? 'path2' : 'path1')}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-white/25 bg-[#0D1118] px-4 text-xs font-semibold text-white transition-colors hover:border-white/50"
+            >
+              <span>Compare {isPath1 ? 'Path 2' : 'Path 1'} skip rules</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {items.map((item) => (
+              <article
+                key={item.title}
+                className="rounded-xl border border-white/[0.1] bg-[#0D1118] p-5"
+              >
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-[#FCA5A5]">
+                  <Ban className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Skip For Now</span>
+                </div>
+                <h3 className="mt-3 text-base font-bold text-white">{item.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#A1A1AA]">{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

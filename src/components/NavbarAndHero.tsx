@@ -1,26 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, Menu, X } from 'lucide-react';
 import { ASSETS, CONTACT_LINKS } from '../data/showcaseContent';
 import { BrandMark, Eyebrow } from './BrandMark';
 
-const NAV_ITEMS = [
+const NAV_LINKS = [
   { label: 'The Data', href: '#the-data' },
-  { label: 'What Do I Need?', href: '#fit-check' },
-  { label: '4 Levels of AI', href: '#ai-spectrum' },
-  { label: 'Use vs. Skip', href: '#use-or-skip' },
-  { label: 'Training & Add-Ons', href: '#pricing' },
+  { label: 'Choose Your Path', href: '#choose-path' },
+  { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },
 ] as const;
 
 export const NavbarAndHero: React.FC = () => {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 36);
-    };
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -28,213 +23,215 @@ export const NavbarAndHero: React.FC = () => {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-      }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
   return (
-    <div className="relative">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[#0A0D12]"
-      >
+    <>
+      <a href="#main-content" className="skip-to-main">
         Skip to main content
       </a>
 
-      {/* Fixed single-row top navigation */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
-          scrolled || mobileMenuOpen
-            ? 'bg-[#0A0D12]/92 backdrop-blur-md border-b border-white/[0.14]'
-            : 'bg-transparent border-b border-transparent'
+        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+          isScrolled || mobileMenuOpen
+            ? 'border-b border-white/[0.12] bg-[#0A0D12]/90 backdrop-blur-md'
+            : 'border-b border-transparent bg-gradient-to-b from-[#0A0D12]/80 to-transparent'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-          {/* Left brand mark */}
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-[-0.02em] text-white whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+            className="inline-flex shrink-0 items-center gap-2.5 text-sm font-semibold text-white"
           >
-            <BrandMark className="w-6 h-6 shrink-0" />
-            <span>KCG AI Field Guide</span>
+            <BrandMark className="h-7 w-7" />
+            <span>{CONTACT_LINKS.guideName}</span>
           </a>
 
-          {/* Centered navigation links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-6 text-[13px] font-medium text-[#D4D4D8]"
-          >
-            {NAV_ITEMS.map((item) => (
+          <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:flex">
+            {NAV_LINKS.map((link) => (
               <a
-                key={item.href}
-                href={item.href}
-                className="whitespace-nowrap shrink-0 hover:text-white hover:underline hover:underline-offset-4 transition-colors duration-150"
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium text-[#D4D4D8] transition-colors hover:text-white"
               >
-                {item.label}
+                {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Right actions */}
-          <div className="hidden xl:flex items-center gap-4 shrink-0">
+          <div className="hidden items-center gap-3 md:flex">
             <a
               href={CONTACT_LINKS.mainSite}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[13px] font-medium text-[#D4D4D8] hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[#D4D4D8] transition-colors hover:text-white"
             >
-              ← Back to KCG
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to KCG</span>
             </a>
             <a
               href="#contact-check"
-              className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-white/40 bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white hover:border-white/65 hover:bg-white/[0.12] transition-colors duration-150 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-white/25 bg-white/[0.06] px-4 text-xs font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/[0.12]"
             >
               Free 15-Min Check
             </a>
           </div>
 
-          {/* Mobile / tablet menu button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex xl:hidden h-11 w-11 items-center justify-center rounded-lg border border-white/35 bg-white/[0.06] text-white hover:border-white/60 hover:bg-white/[0.12] transition-colors"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 bg-white/[0.05] text-white md:hidden"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
 
-        {/* Mobile navigation drawer */}
         {mobileMenuOpen && (
-          <div
+          <nav
             id="mobile-nav-drawer"
-            className="xl:hidden border-t border-white/[0.12] bg-[#0A0D12]/98 px-5 pb-6 pt-4 backdrop-blur-lg"
+            aria-label="Mobile navigation"
+            className="border-t border-white/[0.12] bg-[#0A0D12]/98 px-4 pb-6 pt-4 md:hidden"
           >
-            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
+            <div className="flex flex-col gap-2">
+              {NAV_LINKS.map((link) => (
                 <a
-                  key={item.href}
-                  href={item.href}
+                  key={link.href}
+                  href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg px-3 py-3 text-base font-medium text-[#E4E4E7] hover:bg-white/[0.06] hover:text-white transition-colors"
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-[#E4E4E7] hover:bg-white/[0.06] hover:text-white"
                 >
-                  {item.label}
+                  {link.label}
                 </a>
               ))}
-              <div className="my-3 h-px bg-white/[0.12]" />
-              <a
-                href={CONTACT_LINKS.mainSite}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg px-3 py-3 text-sm font-medium text-[#D4D4D8] hover:text-white transition-colors"
-              >
-                ← Back to KCG
-              </a>
-              <a
-                href="#contact-check"
-                onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#B35224] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#C25E2C] transition-colors"
-              >
-                Free 15-Min Check
-              </a>
-            </nav>
-          </div>
+              <div className="mt-2 flex flex-col gap-2.5 border-t border-white/[0.1] pt-3">
+                <a
+                  href={CONTACT_LINKS.mainSite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-white/[0.06] hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Back to KCG</span>
+                </a>
+                <a
+                  href="#contact-check"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-[#0A0D12]"
+                >
+                  Free 15-Min Check
+                </a>
+              </div>
+            </div>
+          </nav>
         )}
       </header>
 
-      {/* Full-bleed atmospheric dusk landscape hero */}
       <section
         id="top"
-        className="relative isolate flex min-h-[92vh] sm:min-h-screen w-full flex-col justify-between overflow-x-clip dusk-fallback-hero"
+        className="dusk-fallback-hero relative flex min-h-[90vh] items-center overflow-hidden pt-20 pb-16 sm:pt-24 sm:pb-20"
       >
-        {/* Background photography layer */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          {!heroImgFailed && (
-            <img
-              src={ASSETS.heroDusk}
-              alt=""
-              aria-hidden="true"
-              width={1376}
-              height={768}
-              fetchPriority="high"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              onError={() => setHeroImgFailed(true)}
-              className="h-full w-full object-cover object-center opacity-90"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(10,13,18,0.76) 0%, rgba(14,20,30,0.52) 38%, rgba(10,13,18,0.34) 60%, rgba(10,13,18,0.88) 85%, #0A0D12 100%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 72% 48% at 50% 36%, rgba(10,13,18,0.6) 0%, rgba(10,13,18,0) 78%)',
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0A0D12] via-[#0A0D12]/90 to-transparent"
-          />
-        </div>
+        {/* UHD Pacific Northwest dusk ridge backdrop */}
+        <img
+          src={ASSETS.heroDusk}
+          alt="Dusk mountain ridge across the Pacific Northwest sky fading into deep obsidian"
+          fetchPriority="high"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-60"
+        />
 
-        {/* Hero core copy */}
-        <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-5 pt-28 pb-16 text-center sm:px-8 sm:pt-32">
-          <Eyebrow label="KCG CONSULTING · PRACTICAL AI GUIDE" align="center" />
-          <h1 className="heading-tight mt-5 max-w-3xl text-[clamp(2.15rem,4.6vw,3.75rem)] font-medium leading-[1.08] text-white">
-            See what AI actually does for a small business—and what you can safely skip.
-          </h1>
-          <p className="mt-6 max-w-2xl text-[15px] leading-relaxed text-[#E4E4E7] sm:text-base">
-            No hype, no bloated software stacks. Real cited data, hands-on tools from a personal AI assistant for every worker up to full automated growth systems, and plain-English local guidance.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <a
-              href="#fit-check"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#B35224] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#C25E2C] transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              <span>Take the 30-Second Fit Check</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="#ai-spectrum"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-white/40 bg-[#0A0D12]/60 px-6 py-2.5 text-sm font-medium text-white backdrop-blur-sm hover:border-white/65 hover:bg-[#0A0D12]/80 transition-colors duration-150 whitespace-nowrap shrink-0"
-            >
-              Explore the 4 Levels of AI
-            </a>
+        {/* Dual-path atmospheric dusk vignette */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(55% 48% at 20% 24%, rgba(194,94,44,0.22) 0%, transparent 70%), radial-gradient(52% 46% at 82% 28%, rgba(37,99,235,0.22) 0%, transparent 72%), linear-gradient(180deg, rgba(10,13,18,0.52) 0%, rgba(10,13,18,0.68) 62%, #0A0D12 100%)',
+          }}
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <Eyebrow>Southern Oregon Practical AI Field Guide</Eyebrow>
+
+            <h1 className="heading-tight mt-5 text-4xl font-bold text-white sm:text-5xl lg:text-[3.65rem] lg:leading-[1.06]">
+              See what AI actually does for a small business—and what you can safely skip.
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#D4D4D8] sm:text-lg">
+              Real cited data, visual breakdowns, and two clear paths—whether you want to train your
+              team on AI today or have KCG build your website and automated lead system.
+            </p>
+
+            {/* Dual-path CTA row */}
+            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#choose-path"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-[#0A0D12] transition-colors hover:bg-white/90"
+              >
+                <span>Choose Your Path</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href="#the-data"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-[#0A0D12]/65 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/50 hover:bg-[#12161E]/85"
+              >
+                <span>Explore the Data</span>
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+
+            {/* Subtle dual-path visual preview bar */}
+            <div className="mt-12 grid max-w-2xl grid-cols-1 gap-3 sm:grid-cols-2">
+              <a
+                href="#choose-path"
+                className="group flex items-center gap-3 rounded-xl border border-[#C25E2C]/35 bg-[#12161E]/75 px-4 py-3 backdrop-blur-sm transition-colors hover:border-[#E07A48]/70"
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E07A48] shadow-[0_0_10px_rgba(224,122,72,0.8)]"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-[#E07A48]">
+                    Path 1 · Ember Copper
+                  </span>
+                  <span className="block truncate text-xs text-[#D4D4D8]">
+                    AI Team Training &amp; Monthly Advisory
+                  </span>
+                </span>
+              </a>
+
+              <a
+                href="#choose-path"
+                className="group flex items-center gap-3 rounded-xl border border-[#38BDF8]/35 bg-[#12161E]/75 px-4 py-3 backdrop-blur-sm transition-colors hover:border-[#38BDF8]/70"
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.8)]"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-[#38BDF8]">
+                    Path 2 · Alpine Blue
+                  </span>
+                  <span className="block truncate text-xs text-[#D4D4D8]">
+                    Done-For-You Websites &amp; Automation
+                  </span>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
-
-        {/* Bottom-pinned scroll indicator */}
-        <div className="relative z-10 flex flex-col items-center pb-8 sm:pb-10">
-          <a
-            href="#the-data"
-            className="group inline-flex flex-col items-center gap-2 text-[#D4D4D8] hover:text-white transition-colors"
-            aria-label="Scroll to see the verified 2025-2026 data"
-          >
-            <span className="font-mono text-[10px] font-medium uppercase tracking-[0.2em]">
-              Scroll to the data
-            </span>
-            <ChevronDown
-              className="h-4 w-4 text-[#D4D4D8] group-hover:text-white animate-gentle-chevron"
-              aria-hidden="true"
-            />
-          </a>
-        </div>
       </section>
-    </div>
+    </>
   );
 };

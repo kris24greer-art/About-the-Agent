@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LOCKED_ADDON_PRICING,
-  TRAINING_PRICING_SPECS,
+  CLIENT_BUNDLE_PERK,
+  PATH1_TRAINING_SPECS,
+  PATH2_WEBSITE_AUTOMATION_SPECS,
+  computeScroll3DTransform,
   easeOutCubic,
   evaluateFitCheck,
   filterLeadsByStage,
@@ -24,6 +26,20 @@ test('easeOutCubic clamps bounds and eases monotonically', () => {
   assert.equal(easeOutCubic(1), 1);
   assert.equal(easeOutCubic(1.5), 1);
   assert.ok(easeOutCubic(0.5) > 0.5 && easeOutCubic(0.5) < 1);
+});
+
+test('computeScroll3DTransform stays centered at 0 and bounded at viewport edges', () => {
+  const center = computeScroll3DTransform(0);
+  assert.deepEqual(center, { rotateXDeg: 0, translateZPx: 0, scale: 1 });
+
+  const top = computeScroll3DTransform(-2);
+  assert.equal(top.rotateXDeg, 3.2);
+  assert.equal(top.translateZPx, -18);
+  assert.equal(top.scale, 0.975);
+
+  const bottom = computeScroll3DTransform(2);
+  assert.equal(bottom.rotateXDeg, -3.2);
+  assert.equal(bottom.translateZPx, -18);
 });
 
 test('interpolateStatValue and formatStatDisplay hit exact verified 2025-2026 targets', () => {
@@ -49,45 +65,40 @@ test('Oregon HB 3865 quiet-hours (8:30 AM - 7:30 PM PT) and STOP rules enforce o
   assert.equal(getSmsDispatchDecision(10, false, 15), 'send-now');
 });
 
-test('evaluateFitCheck gives lean, honest start-with and skip recommendations across business profiles', () => {
+test('evaluateFitCheck routes cleanly to Path 1 or Path 2 with Use Right Now vs Skip badges', () => {
   const soloAdmin = evaluateFitCheck({
     teamSize: 'solo',
     headache: 'admin-paperwork',
     comfort: 'dead-simple',
   });
-  assert.equal(soloAdmin.startWith.length, 1);
-  assert.match(soloAdmin.startWith[0].title, /Paid Personal AI Plan/i);
-  assert.ok(soloAdmin.skipForNow.length >= 2);
-  assert.ok(
-    soloAdmin.skipForNow.some((item) => /cold-calling/i.test(item.title)),
-  );
+  assert.equal(soloAdmin.recommendedPath, 'path1');
+  assert.ok(soloAdmin.useRightNow.length >= 2);
+  assert.ok(soloAdmin.skipForNow.some((item) => /cold-calling/i.test(item.label)));
 
-  const missedCallsSmall = evaluateFitCheck({
+  const missedCalls = evaluateFitCheck({
     teamSize: 'small-2-5',
     headache: 'missed-calls',
     comfort: 'basic-apps',
   });
-  assert.equal(missedCallsSmall.startWith.length, 2);
-  assert.match(missedCallsSmall.startWith[0].title, /24\/7 AI Receptionist/i);
-  assert.ok(
-    missedCallsSmall.skipForNow.some((item) => /voice bots/i.test(item.title)),
-  );
+  assert.equal(missedCalls.recommendedPath, 'path2');
+  assert.ok(missedCalls.useRightNow.some((item) => /Instant Lead Reply/i.test(item.label)));
+  assert.ok(missedCalls.skipForNow.some((item) => /voice bots/i.test(item.label)));
 
-  const droppedQuotesGrowing = evaluateFitCheck({
+  const droppedQuotes = evaluateFitCheck({
     teamSize: 'growing-6-15',
     headache: 'dropped-quotes',
     comfort: 'basic-apps',
   });
-  assert.match(droppedQuotesGrowing.startWith[0].title, /Operations Autopilot/i);
+  assert.equal(droppedQuotes.recommendedPath, 'path2');
+  assert.ok(droppedQuotes.useRightNow.some((item) => /Operations Autopilot/i.test(item.label)));
 
   const largerScaling = evaluateFitCheck({
     teamSize: 'larger-16-plus',
     headache: 'scaling-ops',
     comfort: 'connected-systems',
   });
-  assert.equal(largerScaling.startWith.length, 2);
-  assert.match(largerScaling.startWith[0].title, /Multi-Department Launch Sprint/i);
-  assert.match(largerScaling.startWith[1].title, /Tier 3/i);
+  assert.equal(largerScaling.recommendedPath, 'path2');
+  assert.ok(largerScaling.useRightNow.some((item) => /Tier 3/i.test(item.label)));
 });
 
 test('validateContactCheckForm validates all three required plain-English fields', () => {
@@ -171,22 +182,25 @@ test('toggleFaqSelection opens closed item and collapses active item', () => {
   assert.equal(toggleFaqSelection('faq-1', 'faq-2'), 'faq-2');
 });
 
-test('training and Operations Autopilot pricing specs match KCG schedule', () => {
-  assert.equal(LOCKED_ADDON_PRICING.length, 2);
-  const [receptionist, autopilot] = LOCKED_ADDON_PRICING;
-  assert.equal(receptionist.name, '24/7 AI Receptionist');
-  assert.equal(receptionist.setupFee, 400);
-  assert.equal(receptionist.monthlyFee, 99);
-  assert.equal(formatUsd(receptionist.setupFee), '$400');
+test('Path 1 Training, Path 2 Website & Automation, and Client Bundle Perk match KCG schedule', () => {
+  assert.equal(PATH1_TRAINING_SPECS.length, 3);
+  assert.equal(PATH1_TRAINING_SPECS[0].sprintFee, 750);
+  assert.equal(PATH1_TRAINING_SPECS[0].monthlyFee, 199);
+  assert.equal(PATH1_TRAINING_SPECS[1].sprintFee, 1495);
+  assert.equal(PATH1_TRAINING_SPECS[1].monthlyFee, 349);
+  assert.equal(PATH1_TRAINING_SPECS[2].sprintFee, 2495);
 
-  assert.equal(autopilot.name, 'Operations Autopilot');
-  assert.equal(autopilot.setupFee, 500);
-  assert.equal(autopilot.monthlyFee, 149);
-  assert.equal(formatUsd(autopilot.setupFee), '$500');
+  assert.equal(PATH2_WEBSITE_AUTOMATION_SPECS.length, 4);
+  const [t1, t2, ops, t3] = PATH2_WEBSITE_AUTOMATION_SPECS;
+  assert.equal(formatUsd(t1.foundingSetup), '$495');
+  assert.equal(t1.monthlyFee, 149);
+  assert.equal(formatUsd(t2.foundingSetup), '$995');
+  assert.equal(t2.monthlyFee, 349);
+  assert.equal(ops.standardSetup, 500);
+  assert.equal(ops.monthlyFee, 149);
+  assert.equal(t3.foundingSetup, 2995);
+  assert.equal(t3.monthlyFee, 895);
 
-  assert.equal(TRAINING_PRICING_SPECS.length, 3);
-  assert.equal(TRAINING_PRICING_SPECS[0].sprintFee, 750);
-  assert.equal(TRAINING_PRICING_SPECS[0].monthlyFee, 199);
-  assert.equal(TRAINING_PRICING_SPECS[1].sprintFee, 1495);
-  assert.equal(TRAINING_PRICING_SPECS[1].monthlyFee, 349);
+  assert.equal(CLIENT_BUNDLE_PERK.sprintDiscount, 250);
+  assert.equal(CLIENT_BUNDLE_PERK.smallTeamMonthlyBundled, 149);
 });

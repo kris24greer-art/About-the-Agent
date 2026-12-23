@@ -19,6 +19,7 @@ export const CONTACT_LINKS = {
   contactSection: 'https://kcgconsultingor.com/#contact',
   ownerName: 'Kris Greer',
   companyName: 'KCG Consulting',
+  guideName: 'KCG AI Field Guide',
   phoneHref: 'tel:+15414145546',
   phoneDisplay: '(541) 414-5546',
   email: 'Kris@kcgconsultingor.com',
@@ -26,11 +27,11 @@ export const CONTACT_LINKS = {
 } as const;
 
 export interface ProofStat {
-  id: string;
+  id: 'productive-hour' | 'workforce-growth' | 'lack-setup-help' | 'walk-away-missed-call';
   target: number;
   suffix: string;
   metricLabel: string;
-  headline: string;
+  summary: string;
   sourceLabel: string;
   sourceUrl: string;
 }
@@ -40,20 +41,18 @@ export const PROOF_STATS: readonly ProofStat[] = [
     id: 'productive-hour',
     target: 33,
     suffix: '%',
-    metricLabel: 'more productive per AI hour',
-    headline:
-      '39.2% of employed U.S. adults used generative AI at work by Q2 2026, and 33.5% of daily users save 4+ hours every week.',
-    sourceLabel: 'St. Louis Fed / FRED (2025–2026)',
+    metricLabel: 'faster per AI hour',
+    summary: '39.2% U.S. worker adoption by Q2 2026 · 33.5% of daily users save 4+ hrs/week.',
+    sourceLabel: 'St. Louis Fed / FRED',
     sourceUrl: 'https://fred.stlouisfed.org/blog/2026/08/does-generative-ai-save-time-at-work',
   },
   {
     id: 'workforce-growth',
     target: 82,
     suffix: '%',
-    metricLabel: 'grew their workforce',
-    headline:
-      'Nearly 60% (58%) of U.S. small businesses use generative AI, and 82% of AI-using small businesses increased headcount over the past year.',
-    sourceLabel: 'U.S. Chamber of Commerce (2025–2026)',
+    metricLabel: 'grew their team',
+    summary: '58% of U.S. small businesses use AI · 82% of AI-using SMBs increased headcount.',
+    sourceLabel: 'U.S. Chamber of Commerce',
     sourceUrl:
       'https://www.uschamber.com/technology/empowering-small-business-the-impact-of-technology-on-u-s-small-business',
   },
@@ -61,10 +60,9 @@ export const PROOF_STATS: readonly ProofStat[] = [
     id: 'lack-setup-help',
     target: 54,
     suffix: '%',
-    metricLabel: 'lack in-house AI setup help',
-    headline:
-      '85% of AI-using SMB leaders say AI is critical to staying competitive without adding overhead, yet the average small business juggles 10 disconnected apps.',
-    sourceLabel: 'Salesforce SMB Trends Report (Dec 2026)',
+    metricLabel: 'lack setup help',
+    summary: 'Average SMB juggles 10 disconnected apps · 85% say AI keeps them competitive.',
+    sourceLabel: 'Salesforce SMB Trends (Dec 2026)',
     sourceUrl: 'https://www.salesforce.com/news/stories/smb-ai-trends/',
   },
   {
@@ -72,9 +70,8 @@ export const PROOF_STATS: readonly ProofStat[] = [
     target: 78,
     suffix: '%',
     metricLabel: 'walk away after a missed call',
-    headline:
-      'Only 56% of calls are answered live (Invoca 2026), and the average company takes 42 hours to reply to a web lead while 23% never reply (HBR).',
-    sourceLabel: 'Vendasta / CallRail / HBR Benchmark (2026)',
+    summary: 'Only 56% of calls answered live (Invoca 2026) · 42-hr average web reply lag (HBR).',
+    sourceLabel: 'Vendasta / CallRail / HBR',
     sourceUrl: 'https://www.vendasta.com/blog/lead-response-time/',
   },
 ];
@@ -108,136 +105,172 @@ export const FIT_CHECK_COMFORT_OPTIONS: readonly {
   { value: 'connected-systems', label: 'Ready for connected systems' },
 ];
 
-export interface Level1RoleExample {
+/* ================= PATH 1 (EMBER COPPER) VISUAL DATA ================= */
+
+export interface RoleProductivityData {
   id: 'owner' | 'office-admin' | 'field-tech';
   label: string;
   weeklyHoursSaved: string;
-  workspaceTools: string;
-  tasks: readonly {
-    title: string;
-    detail: string;
-    beforeAfter: string;
+  beforeTotalHrs: number;
+  afterTotalHrs: number;
+  bars: readonly {
+    task: string;
+    beforeHrs: number;
+    afterHrs: number;
   }[];
 }
 
-export const LEVEL1_ROLE_EXAMPLES: readonly Level1RoleExample[] = [
+export const PATH1_ROLE_PRODUCTIVITY: readonly RoleProductivityData[] = [
   {
     id: 'owner',
     label: 'Owner / Estimator',
-    weeklyHoursSaved: '4–6 hrs/week saved',
-    workspaceTools: 'Google Workspace Gemini, ChatGPT Business, Claude Team, or Microsoft Copilot',
-    tasks: [
-      {
-        title: 'Messy voice notes into clean estimates',
-        detail: 'Dictate job scope from the truck and turn it into an itemized proposal in your exact wording.',
-        beforeAfter: '35 min → 4 min',
-      },
-      {
-        title: 'Summarize 20-page PDFs & vendor quotes',
-        detail: 'Drop in spec sheets, supply contracts, or insurance packets to pull key numbers and exclusions fast.',
-        beforeAfter: '25 min → 2 min',
-      },
-      {
-        title: 'Draft tough customer replies calmly',
-        detail: 'Turn rough bullet points into clear, polite scope-change or scheduling emails without sounding stiff.',
-        beforeAfter: '15 min → 2 min',
-      },
+    weeklyHoursSaved: '5.5 hrs/week saved',
+    beforeTotalHrs: 8.0,
+    afterTotalHrs: 2.5,
+    bars: [
+      { task: 'Voice notes → clean estimates', beforeHrs: 3.5, afterHrs: 1.0 },
+      { task: '20-page PDF & vendor quote summaries', beforeHrs: 2.5, afterHrs: 0.7 },
+      { task: 'Drafting tough client replies', beforeHrs: 2.0, afterHrs: 0.8 },
     ],
   },
   {
     id: 'office-admin',
     label: 'Office Admin',
-    weeklyHoursSaved: '5–7 hrs/week saved',
-    workspaceTools: 'Private paid business workspace — zero public model training on client files',
-    tasks: [
-      {
-        title: 'Clean up daily inbox & intake notes',
-        detail: 'Draft accurate replies to common billing, scheduling, and prep questions from your real policy sheet.',
-        beforeAfter: '45 min/day → 12 min/day',
-      },
-      {
-        title: 'Pull invoice line items & renewal dates',
-        detail: 'Summarize multi-page supplier invoices and flag price jumps before approving payables.',
-        beforeAfter: '30 min → 3 min',
-      },
-      {
-        title: 'Turn call notes into checklists & SOPs',
-        detail: 'Document repeat front-desk steps once so new hires follow the same standard on day one.',
-        beforeAfter: '1 hr → 10 min',
-      },
+    weeklyHoursSaved: '6.2 hrs/week saved',
+    beforeTotalHrs: 9.0,
+    afterTotalHrs: 2.8,
+    bars: [
+      { task: 'Daily inbox & prep-sheet replies', beforeHrs: 4.0, afterHrs: 1.2 },
+      { task: 'Invoice checks & renewal dates', beforeHrs: 2.8, afterHrs: 0.9 },
+      { task: 'Turning call notes into SOP checklists', beforeHrs: 2.2, afterHrs: 0.7 },
     ],
   },
   {
     id: 'field-tech',
     label: 'Field Tech',
-    weeklyHoursSaved: '3–4 hrs/week saved',
-    workspaceTools: 'Mobile voice-to-text inside your company paid AI account',
-    tasks: [
-      {
-        title: '2-minute end-of-job completion recaps',
-        detail: 'Speak parts used, work completed, and next-visit notes once—get a tidy summary for the office and client.',
-        beforeAfter: '15 min/job → 2 min/job',
-      },
-      {
-        title: 'Search equipment manuals on site',
-        detail: 'Upload manufacturer PDFs once to pull error codes and maintenance checklists in seconds.',
-        beforeAfter: '20 min → 1 min',
-      },
-      {
-        title: 'Clear customer wrap-up texts',
-        detail: 'Translate technical repair notes into plain English so homeowners know what was fixed and why.',
-        beforeAfter: '10 min → 1 min',
-      },
+    weeklyHoursSaved: '3.6 hrs/week saved',
+    beforeTotalHrs: 5.0,
+    afterTotalHrs: 1.4,
+    bars: [
+      { task: 'End-of-job completion recaps', beforeHrs: 2.2, afterHrs: 0.6 },
+      { task: 'Searching equipment manuals on site', beforeHrs: 1.6, afterHrs: 0.4 },
+      { task: 'Plain-English customer wrap-up texts', beforeHrs: 1.2, afterHrs: 0.4 },
     ],
   },
 ];
 
-export interface ReceptionistScenario {
+export const PATH1_SPRINT_MILESTONES = [
+  {
+    day: 'Day 1',
+    duration: '60 min',
+    title: 'Owner Audit',
+    detail: 'Pinpoint your top 3 weekly time-wasters and lock in private paid business AI workspaces.',
+  },
+  {
+    day: 'Day 3',
+    duration: '90 min',
+    title: 'Live Hands-On Team Workshop',
+    detail: 'Practice live on your real estimates, PDFs, and customer emails—zero slide-deck fluff.',
+  },
+  {
+    day: 'Day 5',
+    duration: '60 min',
+    title: 'Q&A + Company Prompt Playbook',
+    detail: 'Tune workflows together and hand over a reusable playbook your staff actually opens.',
+  },
+] as const;
+
+export const PATH1_RETAINER_NODES = [
+  {
+    step: '01',
+    title: 'Monthly 1-Hr Zoom',
+    detail: 'Whole team for 1–5 staff; Managers + AI Champions + full recording & recap for 6+.',
+  },
+  {
+    step: '02',
+    title: '1-Page AI Updates Brief',
+    detail: 'Only what changed this month that matters for local businesses—skip the daily noise.',
+  },
+  {
+    step: '03',
+    title: '1–2 New or Tuned Workflows',
+    detail: 'Fresh templates, prompt upgrades, and office checklists built around real jobs.',
+  },
+  {
+    step: '04',
+    title: '"Before You Buy" Veto Power',
+    detail: 'Text or email Kris before signing any software pitch so you never pay for hype.',
+  },
+] as const;
+
+export const PATH1_SKIP_ITEMS = [
+  {
+    title: 'Skip rebuilding a website that already works',
+    detail: 'Path 1 keeps your existing site intact—fix team speed and paperwork first.',
+  },
+  {
+    title: 'Skip free consumer AI accounts for work',
+    detail: 'Always pay $20–$200/mo direct to a business workspace so client info stays private.',
+  },
+  {
+    title: 'Skip custom software or enterprise CRMs',
+    detail: 'Build repeatable weekly AI habits before wiring heavy multi-app automations.',
+  },
+] as const;
+
+/* ================= PATH 2 (ALPINE BLUE) VISUAL DATA ================= */
+
+export const PATH2_DECAY_POINTS = [
+  { label: '< 1 min', odds: 100, note: 'Instant Lead Reply window' },
+  { label: '5 min', odds: 78, note: '21× higher qualify odds vs. 30 min' },
+  { label: '30 min', odds: 21, note: 'Caller is already dialing shop #2' },
+  { label: '42-hr avg', odds: 5, note: 'Typical SMB web lead reply lag' },
+] as const;
+
+export interface InstantReplyScenario {
   id: string;
   label: string;
+  triggerLabel: string;
   time: string;
-  visitorQuestion: string;
-  aiReply: string;
-  ownerSummary: string;
-  capturedTag: string;
+  customerPrompt: string;
+  instantSmsReply: string;
+  quoteNudge: string;
+  reviewStep: string;
 }
 
-export const RECEPTIONIST_SCENARIOS: readonly ReceptionistScenario[] = [
+export const INSTANT_REPLY_SCENARIOS: readonly InstantReplyScenario[] = [
   {
     id: 'hours-availability',
     label: 'Hours & Availability',
-    time: 'Sat 2:15 PM',
-    visitorQuestion:
-      'Are you open this weekend, and what is your earliest availability next week?',
-    aiReply:
-      'We are closed on weekends, and our next opening is Monday at 8:00 AM. Share your name and best callback number and a real person on our team will confirm a time first thing Monday.',
-    ownerSummary:
-      'SMS Summary: Availability inquiry · Asked about weekend hours & next-week opening · Callback # captured · Queued for Monday follow-up.',
-    capturedTag: 'Availability · Follow-Up Queued',
+    triggerLabel: 'Missed Call · Sat 2:15 PM',
+    time: '0:24 sec',
+    customerPrompt: 'Missed call while crew is off for the weekend asking about Monday openings.',
+    instantSmsReply:
+      'Sorry we missed you—we are closed weekends and our next opening is Monday at 8:00 AM. Text your name & job note here and we will call first thing Monday.',
+    quoteNudge: 'Monday 8:30 AM PT: Owner callback summary + 1-tap booking confirmation.',
+    reviewStep: 'After job wraps: Friendly Google review link sent in the same SMS thread.',
   },
   {
     id: 'pricing-quotes',
     label: 'Pricing & Quotes',
-    time: '6:50 PM',
-    visitorQuestion:
-      'How does your pricing work, and how can I get a quick estimate before booking?',
-    aiReply:
-      'Pricing depends on project scope, so we start with a straightforward estimate before you commit. Share a quick summary and your phone number and our team will follow up with a clear quote.',
-    ownerSummary:
-      'SMS Summary: Estimate inquiry · Shared scope-based pricing overview · Callback # captured · Ready for quote follow-up.',
-    capturedTag: 'Estimate · Quote Follow-Up',
+    triggerLabel: 'Web Form · 6:50 PM',
+    time: '0:18 sec',
+    customerPrompt: 'Homeowner submits site form asking how estimates work before booking.',
+    instantSmsReply:
+      'Got your note! Pricing is based on project scope, so we start with a clear written estimate first. Reply with 1–2 photos if handy and we will confirm timing.',
+    quoteNudge: 'Day 2 inside 8:30 AM–7:30 PM PT: Polite check-in on open PDF estimate (STOP honored).',
+    reviewStep: 'Job marked Won: Automated Google review request queued 24 hours later.',
   },
   {
     id: 'service-area-next-steps',
     label: 'Service Area & Next Steps',
-    time: '8:15 PM',
-    visitorQuestion:
-      'Do you cover my area, and what is the best way to start a consultation?',
-    aiReply:
-      'We serve local customers across the Rogue Valley—share your ZIP code or town and best callback number, and we will confirm coverage and set up your consultation.',
-    ownerSummary:
-      'SMS Summary: Consultation lead · Local/ZIP coverage check · Callback # captured · Queued for team follow-up.',
-    capturedTag: 'Consultation · Local Lead',
+    triggerLabel: 'Missed Call · 8:15 PM',
+    time: '0:29 sec',
+    customerPrompt: 'Local caller asks if you cover their ZIP code and how to book a consult.',
+    instantSmsReply:
+      'Thanks for calling! We cover the Rogue Valley—reply with your ZIP code and best callback time and a real person on our team will reach out tomorrow morning.',
+    quoteNudge: 'Next business morning: Consultation slot confirmed and logged in your inbox.',
+    reviewStep: 'Post-service: 1-tap Google Business Profile review ask builds steady local rank.',
   },
 ];
 
@@ -251,7 +284,7 @@ export const PIPELINE_DEMO_LEADS: readonly PipelineLead[] = [
     stage: 'New',
     estimate: '$950',
     lastMessage: 'Sent two photos of the job site and asked for next week availability.',
-    autoReply: 'Instant plain-English SMS sent · Morning summary queued for 8:30 AM PT.',
+    autoReply: 'Instant 60-sec SMS sent · Morning summary queued for 8:30 AM PT.',
   },
   {
     id: 'lead-2',
@@ -262,7 +295,7 @@ export const PIPELINE_DEMO_LEADS: readonly PipelineLead[] = [
     stage: 'Quoted',
     estimate: '$4,200',
     lastMessage: 'Received your PDF quote — talking it over with my husband tonight.',
-    autoReply: 'Dormant quote nudge scheduled inside 8:30 AM–7:30 PM PT quiet-hours window.',
+    autoReply: 'Dormant quote revival nudge scheduled inside 8:30 AM–7:30 PM PT.',
   },
   {
     id: 'lead-3',
@@ -288,214 +321,87 @@ export const PIPELINE_DEMO_LEADS: readonly PipelineLead[] = [
   },
 ];
 
-export interface Level4Capability {
-  id: 'sop-bot' | 'intake-docs' | 'seo-kpi';
-  label: string;
-  headline: string;
-  summary: string;
-  metrics: readonly { label: string; value: string }[];
-  bullets: readonly string[];
-}
+export const PATH2_HUB_SPOKES = [
+  { id: 'site', label: 'Multi-Location Website', short: 'Fast local conversion pages' },
+  { id: 'ops', label: 'Operations Autopilot', short: 'Unified inbox & quote funnel' },
+  { id: 'sop', label: 'Staff SOP & Pricing AI Bot', short: 'Private internal team answers' },
+  { id: 'intake', label: 'Automated Doc Intake', short: 'Forms straight to job packets' },
+  { id: 'seo', label: 'Local SEO Engine', short: 'Town pages & GBP velocity' },
+  { id: 'kpi', label: 'Executive KPI Dashboard', short: 'Booked revenue & call clarity' },
+] as const;
 
-export const LEVEL4_CAPABILITIES: readonly Level4Capability[] = [
+export const PATH2_SKIP_ITEMS = [
   {
-    id: 'sop-bot',
-    label: 'Staff SOP & Pricing Bot',
-    headline: 'Internal answers in seconds—without interrupting the owner',
-    summary:
-      'A private internal assistant trained strictly on your pricing sheets, warranty rules, and job checklists so field techs and office staff look up answers themselves.',
-    metrics: [
-      { label: 'Access', value: 'Private Staff Only' },
-      { label: 'Grounded In', value: 'Your Real SOPs' },
-    ],
-    bullets: [
-      'New hires check material specs, scheduling rules, and pricing floors in seconds.',
-      'Keeps proprietary rate sheets locked inside your private company workspace.',
-      'Updated whenever your seasonal rates or vendor terms change.',
-    ],
+    title: 'Only need a fast, credible online presence? Pick Tier 1.',
+    detail: 'If you work off 2–3 steady referral clients and answer every call live, Tier 1 Essential Website ($495 Founding + $149/mo) is plenty.',
   },
   {
-    id: 'intake-docs',
-    label: 'Automated Intake & Docs',
-    headline: 'Website forms flow straight into clean job packets',
-    summary:
-      'Connects your site forms, scheduling, and document templates so approved leads automatically generate ready-to-review scope sheets and welcome packets.',
-    metrics: [
-      { label: 'Re-Typing', value: 'Cut by 70%+' },
-      { label: 'Handoff', value: 'Owner-Approved' },
-    ],
-    bullets: [
-      'Captures photos, ZIP codes, and job details once—no copy-pasting across 4 apps.',
-      'Pre-fills intake checklists and routes urgent jobs to the right manager.',
-      'Works alongside your existing accounting and field tools.',
-    ],
+    title: 'Skip Operations Autopilot if you send under 10 quotes/month',
+    detail: 'Wait until text threads and open estimates start slipping before adding a dedicated deal funnel.',
   },
   {
-    id: 'seo-kpi',
-    label: 'Local SEO & KPI Dashboard',
-    headline: 'One clear monthly scoreboard across every location',
-    summary:
-      'Ties local search visibility, call tracking, quote conversion, and review velocity into one plain-English monthly view so you know what actually pays back.',
-    metrics: [
-      { label: 'Cadence', value: 'Monthly Recap' },
-      { label: 'Coverage', value: 'Multi-Location' },
-    ],
-    bullets: [
-      'Tracks which local towns and service pages generate booked revenue—not vanity clicks.',
-      'Monitors Google Business Profile rankings, review pace, and missed-call recovery.',
-      'Includes priority local support and quarterly system tune-ups.',
-    ],
+    title: 'Skip Tier 3 until lead follow-up is dialed in',
+    detail: 'Prove ROI with Tier 2 Instant Lead Reply first—then scale into multi-location SOP bots and KPI dashboards.',
   },
-];
+] as const;
 
-export interface ImpactChartLevel {
-  id: string;
-  level: string;
-  title: string;
-  manualHoursLost: number;
-  reclaimedHours: number;
-  note: string;
-}
+/* ================= VISUAL WEEKLY TIME-BLOCK SCENARIOS ================= */
 
-export const IMPACT_CHART_LEVELS: readonly ImpactChartLevel[] = [
-  {
-    id: 'lvl-1',
-    level: 'Level 1',
-    title: 'Personal AI + Team Training',
-    manualHoursLost: 14,
-    reclaimedHours: 5,
-    note: '4–6 hrs/wk per person on emails, estimates & PDFs',
-  },
-  {
-    id: 'lvl-2',
-    level: 'Level 2',
-    title: '24/7 Receptionist & Instant Reply',
-    manualHoursLost: 14,
-    reclaimedHours: 8,
-    note: 'Adds after-hours Q&A + under-60-sec missed-call replies',
-  },
-  {
-    id: 'lvl-3',
-    level: 'Level 3',
-    title: 'Operations Autopilot',
-    manualHoursLost: 14,
-    reclaimedHours: 11,
-    note: 'Adds unified inbox, quote nudges & review requests',
-  },
-  {
-    id: 'lvl-4',
-    level: 'Level 4',
-    title: 'Full-Stack Growth Systems',
-    manualHoursLost: 14,
-    reclaimedHours: 13,
-    note: 'Connects SOPs, intake docs, local SEO & KPI tracking',
-  },
-];
-
-export interface UseOrSkipCard {
-  id: string;
-  levelNumber: string;
-  title: string;
-  bestFor: string;
-  typicalCost: string;
-  timeSavedImpact: string;
-  skipIf: string;
-}
-
-export const USE_OR_SKIP_MATRIX: readonly UseOrSkipCard[] = [
-  {
-    id: 'level-1',
-    levelNumber: 'Level 01',
-    title: 'Personal AI + Team Training',
-    bestFor: 'Owners, office admins, and field leads buried in emails, estimates, invoices, and PDFs.',
-    typicalCost: '$20–$200/mo paid AI plan + $750–$1,495 KCG Launch Sprint',
-    timeSavedImpact: '4–6 hrs/week saved per active team member within the first two weeks.',
-    skipIf: 'Your team refuses to open a browser tool—or you already have documented internal AI workflows everyone uses daily.',
-  },
-  {
-    id: 'level-2',
-    levelNumber: 'Level 02',
-    title: '24/7 Receptionist & Instant Reply',
-    bestFor: 'Service shops that miss calls on ladders, under hoods, or with clients—and get evening site questions.',
-    typicalCost: '$400 setup + $99/mo flat (voice calling optional)',
-    timeSavedImpact: 'Replaces 42-hour callback delays with under-60-second plain-English replies.',
-    skipIf: 'You already have full-time front-desk coverage answering 95%+ of calls live and rarely get after-hours inquiries.',
-  },
-  {
-    id: 'level-3',
-    levelNumber: 'Level 03',
-    title: 'Operations Autopilot',
-    bestFor: 'Teams sending 15+ quotes a month where texts, emails, follow-ups, and Google reviews slip through the cracks.',
-    typicalCost: '$500 setup + $149/mo flat',
-    timeSavedImpact: 'Recovers forgotten quotes, cuts inbox hopping, and builds steady Google reviews on autopilot.',
-    skipIf: 'You only handle 2–3 repeat referral clients a month and already track every quote cleanly on one sheet.',
-  },
-  {
-    id: 'level-4',
-    levelNumber: 'Level 04',
-    title: 'Full-Stack Growth Systems',
-    bestFor: 'Growing 6–25+ person or multi-location companies ready to connect intake, SOP bots, local SEO, and KPIs.',
-    typicalCost: 'From $2,995 Founding Setup (standard $3,995+) + from $895/mo',
-    timeSavedImpact: 'Scales lead volume, staff onboarding, and reporting without doubling back-office payroll.',
-    skipIf: 'You have not yet dialed in Level 1 habits or basic lead follow-up—fix the foundation before wiring custom systems.',
-  },
-];
-
-export interface RealDayScenario {
+export interface TimeBlockScenario {
   id: string;
   businessType: string;
   fictionalName: string;
-  teamSize: string;
-  aiLevelUsed: string;
-  hoursSavedWeekly: string;
-  before: string;
-  after: string;
-  humanNote: string;
+  pathUsed: string;
+  reclaimedHoursLabel: string;
+  beforeAdminHrs: number;
+  beforeBillableHrs: number;
+  afterAdminHrs: number;
+  afterBillableHrs: number;
+  keyShift: string;
 }
 
-export const REAL_DAY_SCENARIOS: readonly RealDayScenario[] = [
+export const TIME_BLOCK_SCENARIOS: readonly TimeBlockScenario[] = [
   {
-    id: 'solo-mechanic',
-    businessType: 'Solo Mobile Mechanic / Tradesperson',
-    fictionalName: 'Fictional Example · Rogue Valley Mobile Wrench',
-    teamSize: '1 person',
-    aiLevelUsed: 'Level 1 + Level 2',
-    hoursSavedWeekly: '6 hrs/week reclaimed',
-    before:
-      'Spent 45 minutes every evening typing estimates from greasy notepad scribbles and lost 3–4 callers a week while under vehicles.',
-    after:
-      'Dictates parts and labor into a private $20/mo AI plan between stops for clean estimates, while a missed-call text catches callers in 30 seconds.',
-    humanNote: 'Calls every warm lead back personally at lunch—no robotic voice menu.',
+    id: 'solo-tradesperson',
+    businessType: 'Solo Tradesperson',
+    fictionalName: 'Fictional · Rogue Valley Mobile Wrench',
+    pathUsed: 'Path 1 + Tier 2 Instant Lead Reply',
+    reclaimedHoursLabel: '+6 hrs/wk back to billable work',
+    beforeAdminHrs: 10,
+    beforeBillableHrs: 30,
+    afterAdminHrs: 4,
+    afterBillableHrs: 36,
+    keyShift: 'Dictates job notes between stops for 4-min estimates; missed-call SMS catches callers while under vehicles.',
   },
   {
-    id: 'wellness-office',
-    businessType: '4-Person Local Dental or Wellness Office',
-    fictionalName: 'Fictional Example · Table Rock Family Wellness',
-    teamSize: '4 staff',
-    aiLevelUsed: 'Level 1 + Level 3',
-    hoursSavedWeekly: '9 hrs/week reclaimed',
-    before:
-      'Front desk juggled ringing phones, evening web questions, manual review reminders, and messy email threads across two inboxes.',
-    after:
-      'Office manager uses a shared Level 1 prompt playbook for patient prep sheets, and Operations Autopilot handles quote/care-plan follow-ups and Google review requests inside Oregon quiet hours.',
-    humanNote: 'Zero staff cut—front desk spends that saved time greeting patients in person.',
+    id: 'local-clinic-office',
+    businessType: '4-Person Local Clinic / Office',
+    fictionalName: 'Fictional · Table Rock Family Wellness',
+    pathUsed: 'Path 1 + Operations Autopilot',
+    reclaimedHoursLabel: '+9 hrs/wk back to patients',
+    beforeAdminHrs: 16,
+    beforeBillableHrs: 24,
+    afterAdminHrs: 7,
+    afterBillableHrs: 33,
+    keyShift: 'Shared prompt playbook speeds up patient prep emails; polite follow-ups & Google review asks run in quiet hours.',
   },
   {
-    id: 'regional-heating',
-    businessType: '12-Person Regional Heating & Service Crew',
-    fictionalName: 'Fictional Example · Bear Creek Comfort Systems',
-    teamSize: '12 staff',
-    aiLevelUsed: 'Level 1 + Level 3 + Level 4',
-    hoursSavedWeekly: '18 hrs/week across team',
-    before:
-      'Field techs called the owner 10 times a day for warranty rules, 20+ open estimates sat untouched after Day 2, and nobody knew which towns drove real calls.',
-    after:
-      'Managers ran a 1-Week Launch Sprint, deployed a private Staff SOP & Pricing Bot, and tied Operations Autopilot to a monthly local SEO & KPI dashboard.',
-    humanNote: 'Crew handles more seasonal installs without hiring an extra full-time dispatcher.',
+    id: 'regional-service-crew',
+    businessType: '12-Person Regional Service Crew',
+    fictionalName: 'Fictional · Bear Creek Comfort Systems',
+    pathUsed: 'Path 1 Sprint + Tier 3 Full Local Authority',
+    reclaimedHoursLabel: '+18 hrs/wk reclaimed across crew',
+    beforeAdminHrs: 28,
+    beforeBillableHrs: 52,
+    afterAdminHrs: 10,
+    afterBillableHrs: 70,
+    keyShift: 'Private Staff SOP & Pricing Bot stops constant owner phone calls; dormant quote revival rescues untouched bids.',
   },
 ];
 
-export interface TrainingPricingTier {
+/* ================= UNIFIED DUAL-PATH PRICING ================= */
+
+export interface Path1PricingTier {
   id: string;
   name: string;
   teamRange: string;
@@ -507,22 +413,22 @@ export interface TrainingPricingTier {
   ctaLabel: string;
 }
 
-export const TRAINING_PRICING_TIERS: readonly TrainingPricingTier[] = [
+export const PATH1_PRICING_TIERS: readonly Path1PricingTier[] = [
   {
     id: 'small-team',
     name: 'Small Team',
     teamRange: '1–5 people',
     sprintPrice: '$750',
     monthlyPrice: '$199/mo',
-    summary: 'Hands-on Level 1 rollout and ongoing local AI department for solo owners and tight crews.',
+    summary: 'Hands-on 1-Week AI Launch Sprint plus a local monthly AI department.',
     features: [
-      '1-Week AI Launch Sprint: Day 1 owner audit, Day 3 live 90-min team workshop on your real tasks, Day 5 Q&A + custom Company Prompt Playbook',
-      'Monthly AI Advisory: 1-hr whole-team Zoom call each month',
-      '1-page monthly "What Actually Matters in AI" plain-English brief',
-      '1 new or tuned workflow built with you every month',
-      '"Before You Buy" text/email veto power so you never waste money on hype tools',
+      '1-Week AI Launch Sprint (Day 1 Audit · Day 3 90-min Live Workshop · Day 5 Playbook)',
+      'Monthly 1-hr whole-team Zoom session',
+      '1-page monthly "What Actually Matters in AI" brief',
+      '1 new or tuned team workflow every month',
+      '"Before You Buy" text/email veto power on software pitches',
     ],
-    ctaLabel: 'Book Small Team Check',
+    ctaLabel: 'Start Small Team Sprint',
   },
   {
     id: 'growing-team',
@@ -531,15 +437,15 @@ export const TRAINING_PRICING_TIERS: readonly TrainingPricingTier[] = [
     recommended: true,
     sprintPrice: '$1,495',
     monthlyPrice: '$349/mo',
-    summary: 'Structured training and monthly support designed so managers lead adoption without halting operations.',
+    summary: 'Managers and internal AI champions lead adoption without pulling crews off jobs.',
     features: [
-      '1-Week AI Launch Sprint tailored to office, estimating, and field leads + custom Company Prompt Playbook',
-      'Monthly 1-hr managers + AI champions Zoom with full video recording & 1-page staff recap',
+      '1-Week AI Launch Sprint across office, estimating & field leads + Company Prompt Playbook',
+      'Monthly 1-hr Managers + AI Champions Zoom with full video recording & 1-page staff recap',
       '2 custom workflows or playbook updates every month',
-      'Priority local Q&A and "Before You Buy" software sanity checks',
-      'Private business data rules so client info stays out of public training',
+      'Priority Q&A and "Before You Buy" software sanity checks',
+      'Private business data rules keeping client info out of public training',
     ],
-    ctaLabel: 'Book Growing Team Check',
+    ctaLabel: 'Start Growing Team Sprint',
   },
   {
     id: 'larger-team',
@@ -547,63 +453,104 @@ export const TRAINING_PRICING_TIERS: readonly TrainingPricingTier[] = [
     teamRange: '16+ people',
     sprintPrice: 'From $2,495',
     monthlyPrice: 'From $595/mo',
-    summary: 'Department-by-department rollout, custom internal SOP bots, and leadership advisory.',
+    summary: 'Split-department rollouts, internal SOP bots, and leadership advisory.',
     features: [
-      'Split-department workshops so crews and office teams stay productive',
-      'Custom internal SOP & pricing bots grounded in your company docs',
+      'Split-department workshops so operations stay uninterrupted',
+      'Custom internal SOP & pricing assistants grounded in your docs',
       'Leadership advisory on tool consolidation and ROI tracking',
-      'Recorded training library & onboarding guides for new hires',
+      'Recorded staff onboarding library for new hires',
       'Direct local support from Central Point, OR',
     ],
     ctaLabel: 'Request Custom Scope',
   },
 ];
 
-export interface AddOnPricingCard {
-  id: 'ai-receptionist' | 'operations-autopilot';
-  levelTag: string;
+export interface Path2PricingTier {
+  id: string;
+  badge?: string;
   name: string;
-  tagline: string;
-  setup: string;
-  monthly: string;
+  foundingPrice: string;
+  standardPrice: string;
+  monthlyPrice: string;
+  summary: string;
   features: readonly string[];
   ctaLabel: string;
+  ctaHref: string;
+  external?: boolean;
 }
 
-export const ADDON_PRICING_CARDS: readonly AddOnPricingCard[] = [
+export const PATH2_PRICING_TIERS: readonly Path2PricingTier[] = [
   {
-    id: 'ai-receptionist',
-    levelTag: 'Level 2 Add-On',
-    name: '24/7 AI Receptionist',
-    tagline: 'After-hours Q&A and booking capture in plain English—with voice calling 100% optional.',
-    setup: '$400',
-    monthly: '$99',
+    id: 'tier-1-essential',
+    name: 'Tier 1 — Essential Website',
+    foundingPrice: '$495',
+    standardPrice: '$1,295 standard',
+    monthlyPrice: '$149/mo',
+    summary: 'Fast, credible local website with managed hosting, updates, and care.',
     features: [
-      'Trained on your exact services, hours, service area & FAQs',
-      'Captures caller name, phone, job details & preferred timing 24/7',
-      'Plain-English SMS & web replies—voice calling 100% optional/metered separately',
-      'Sends a clean warm summary directly to the owner',
-      'Flat $99/mo rate + full setup & 30-min walkthrough',
+      'Clean mobile-first local service website',
+      'Managed cloud hosting, SSL & monthly care',
+      'Local SEO fundamentals & tap-to-call setup',
+      'Upgrade to Instant Lead Reply anytime',
     ],
-    ctaLabel: 'Ask About AI Receptionist',
+    ctaLabel: 'View on kcgconsultingor.com',
+    ctaHref: 'https://kcgconsultingor.com',
+    external: true,
+  },
+  {
+    id: 'tier-2-growth',
+    badge: 'Most Popular',
+    name: 'Tier 2 — Growth Website + Instant Lead Reply',
+    foundingPrice: '$995',
+    standardPrice: '$1,995 standard',
+    monthlyPrice: '$349/mo',
+    summary: 'Conversion website paired with 60-second missed-call/web SMS replies and review growth.',
+    features: [
+      'High-converting local website built to capture quote requests',
+      'Instant Lead Reply (60-sec plain-English SMS & email — voice bots OFF by default)',
+      'Polite automated quote nudges inside Oregon quiet hours',
+      'Google Business Profile & automated review request flow',
+    ],
+    ctaLabel: 'Book Tier 2 Check',
+    ctaHref: '#contact-check',
   },
   {
     id: 'operations-autopilot',
-    levelTag: 'Level 3 Add-On',
+    badge: 'Optional Add-On',
     name: 'Operations Autopilot',
-    tagline: 'Visual deal pipeline, unified two-way SMS/email inbox, automated reviews, and polite quote follow-up.',
-    setup: '$500',
-    monthly: '$149',
+    foundingPrice: '$500',
+    standardPrice: 'one-time setup',
+    monthlyPrice: '$149/mo',
+    summary: 'Visual deal funnel, unified 2-way SMS/email inbox, reminders, and dormant quote revival.',
     features: [
-      'Visual New → Quoted → Booked → Won deal pipeline board',
-      'Unified two-way SMS & email inbox on your existing business number',
-      'Call/task reminders, multi-step dormant quote follow-ups & Google review requests',
-      'Lead-source tracking so you know which channels bring real jobs',
+      'Visual New → Quoted → Booked → Won deal pipeline',
+      'Unified two-way SMS & email inbox on your existing number',
+      'Call/task reminders & automated dormant quote revival',
       'Oregon HB 3865 quiet-hours (8:30 AM–7:30 PM PT) & instant STOP built in',
     ],
     ctaLabel: 'Ask About Operations Autopilot',
+    ctaHref: '#contact-check',
+  },
+  {
+    id: 'tier-3-authority',
+    badge: 'Custom',
+    name: 'Tier 3 — Full Local Authority',
+    foundingPrice: 'From $2,995',
+    standardPrice: 'From $3,995 standard',
+    monthlyPrice: 'From $895/mo',
+    summary: 'Full connected AI stack, multi-location SEO, internal SOP bot, and live KPI dashboard.',
+    features: [
+      'Multi-location conversion website + Operations Autopilot included',
+      'Private Staff SOP & Pricing AI Bot + automated document intake',
+      'Ongoing local SEO campaigns & monthly executive KPI dashboard',
+      'Priority local support from Kris in Central Point, OR',
+    ],
+    ctaLabel: 'Request Scoping Call',
+    ctaHref: '#contact-check',
   },
 ];
+
+/* ================= 6 PLAIN-ENGLISH FAQS ================= */
 
 export interface FaqItem {
   id: string;
@@ -614,38 +561,38 @@ export interface FaqItem {
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     id: 'paid-vs-free-ai',
-    question: 'Why do we need a $20–$200/mo paid AI plan instead of free accounts?',
+    question: 'Why do we need a $20–$200/mo paid business AI plan instead of free accounts?',
     answer:
-      'Free consumer AI accounts can use pasted customer names, estimates, and invoices to train public models. Paid business plans (such as Google Workspace Gemini, ChatGPT Business, Claude Team, or Microsoft Copilot) include business data-privacy protections so your company and client details stay private and out of public model training.',
+      'Free consumer AI logins can use pasted customer names, estimates, and invoices to train public models. Paying $20–$200/mo directly to Google Workspace Gemini, ChatGPT Business, Claude Team, or Microsoft Copilot puts your team inside a private business workspace so company and client data stays out of public training.',
   },
   {
     id: 'launch-sprint-schedule',
     question: 'What actually happens during the 1-Week AI Launch Sprint?',
     answer:
-      'Three focused live sessions spread across 5 business days—about 4 to 5 hours total so nobody loses full workdays. Day 1 is a short owner audit of your real bottlenecks, Day 3 is a live 90-minute team workshop using your actual emails, estimates, and PDFs, and Day 5 wraps with Q&A plus your custom Company Prompt Playbook.',
+      'Three focused live sessions across 5 business days (~4–5 hours total so crews never lose full workdays): Day 1 is a 60-minute Owner Audit, Day 3 is a 90-minute live hands-on team workshop using your real estimates, PDFs, and replies, and Day 5 wraps with a 60-minute Q&A plus your custom Company Prompt Playbook.',
   },
   {
     id: 'monthly-zoom-call',
     question: 'Who joins the monthly 1-hour Zoom call?',
     answer:
-      'For Small Teams (1–5 people), the whole team can jump on together. For Growing Teams (6–15+ people), we meet with managers plus 1–2 internal AI champions so field crews stay billable—and we send a full video recording plus a 1-page staff recap everyone can skim in two minutes.',
+      'For Small Teams (1–5 people), everyone joins together. For Growing Teams (6–15+ people), we meet with managers plus 1–2 internal AI champions so field crews stay billable—and we send the full video recording plus a 1-page staff recap anyone can read in two minutes.',
   },
   {
     id: 'sound-robotic',
-    question: 'Will AI sound robotic to my customers?',
+    question: 'Will Instant Lead Reply sound robotic to my customers?',
     answer:
-      'No. We write short, plain-English responses that match how your business actually talks, keep a real human one tap or callback away, and leave AI voice bots turned off by default so callers never get stuck arguing with a synthetic phone tree.',
+      'No. Replies are short, plain-English texts and emails written in your own voice, with a real human one tap or callback away. AI voice bots stay turned OFF by default so local callers never get stuck arguing with a synthetic phone tree.',
   },
   {
     id: 'oregon-texting-legal',
     question: 'Is automated texting legal in Oregon?',
     answer:
-      'Yes, when configured properly. Every KCG messaging workflow is built around explicit customer opt-in, instant automated STOP handling, clear business identification, and Oregon HB 3865 quiet hours—limiting automated follow-up texts to 8:30 AM–7:30 PM PT and queueing anything triggered outside that window.',
+      'Yes, when configured properly. Every KCG messaging flow uses explicit opt-in, instant automated STOP opt-outs, clear business identification, and Oregon HB 3865 quiet hours (8:30 AM–7:30 PM PT)—automatically queueing follow-up texts triggered after hours.',
   },
   {
-    id: 'honest-advice-only',
-    question: "What if I just want honest advice and don't need a full system yet?",
+    id: 'keep-website-bundle',
+    question: 'Can I start on Path 1 without rebuilding my website—or combine both paths?',
     answer:
-      "That's literally why this field guide exists. Most local businesses get their biggest return starting at Level 1 with a paid business AI plan and a few repeatable workflows—and only add Level 2, 3, or 4 automation once the workload clearly pays for it.",
+      'Yes. If you already love your current site, start straight on Path 1 with zero rebuild required. And if you are an active KCG Tier 2 or Tier 3 Website client, you automatically get $250 off your 1-Week AI Launch Sprint and Small Team Monthly AI Advisory for $149/mo instead of $199/mo.',
   },
 ];

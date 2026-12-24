@@ -8,11 +8,11 @@ export const WorkflowScenariosSection: React.FC = () => {
     <section
       id="real-weeks"
       aria-labelledby="real-weeks-heading"
-      className="border-t border-white/[0.08] bg-[#0A0D12] py-20 sm:py-24"
+      className="border-t border-white/10 bg-[#0A0D12] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
-          <Eyebrow>Weekly Time-Block Shift · Fictional Local Examples</Eyebrow>
+          <Eyebrow>(05) — REAL LOCAL DAYS</Eyebrow>
           <h2
             id="real-weeks-heading"
             className="heading-tight mt-3 text-3xl font-bold text-white sm:text-4xl"

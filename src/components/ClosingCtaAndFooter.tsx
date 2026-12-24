@@ -38,7 +38,7 @@ export const ClosingCtaAndFooter: React.FC<ClosingCtaAndFooterProps> = ({ onOpen
       <section
         id="contact-check"
         aria-labelledby="contact-check-heading"
-        className="dusk-fallback-card relative overflow-hidden border-t border-white/[0.1] py-20 sm:py-24"
+        className="dusk-fallback-card relative overflow-hidden border-t border-white/10 py-24 sm:py-32"
       >
         <img
           src={ASSETS.ctaDusk}
@@ -56,7 +56,7 @@ export const ClosingCtaAndFooter: React.FC<ClosingCtaAndFooterProps> = ({ onOpen
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             {/* Left Copy & Direct Contact */}
             <div className="lg:col-span-6">
-              <Eyebrow>Free 15-Min Practical AI Check</Eyebrow>
+              <Eyebrow>(07) — 15-MINUTE REALITY CHECK</Eyebrow>
               <h2
                 id="contact-check-heading"
                 className="heading-tight mt-3 text-3xl font-bold text-white sm:text-4xl"

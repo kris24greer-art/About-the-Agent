@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Globe, Users } from 'lucide-react';
 import { NavbarAndHero } from './components/NavbarAndHero';
+import { EditorialManifestoBand } from './components/EditorialManifestoBand';
 import { ProofStatsSection } from './components/ProofStatsSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { StickyShowcaseSection } from './components/StickyShowcaseSection';
@@ -63,6 +64,7 @@ export function App() {
       <NavbarAndHero activePath={activePath} onSelectPath={handleSelectPath} />
 
       <main id="main-content" tabIndex={-1} className="outline-none">
+        <EditorialManifestoBand onSelectPath={handleSelectPath} />
         <ProofStatsSection />
         <HowItWorksSection
           activePath={activePath}

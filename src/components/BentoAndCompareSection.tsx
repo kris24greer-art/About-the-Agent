@@ -19,7 +19,7 @@ export const BentoAndCompareSection: React.FC<BentoAndCompareSectionProps> = ({
   return (
     <section
       aria-labelledby="skip-strip-heading"
-      className="border-t border-white/[0.08] bg-[#0A0D12] py-16 sm:py-20"
+      className="border-t border-white/10 bg-[#0A0D12] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div
@@ -30,7 +30,7 @@ export const BentoAndCompareSection: React.FC<BentoAndCompareSectionProps> = ({
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <Eyebrow accent={isPath1 ? 'copper' : 'alpine'}>
-                Straight Talk · What to Skip
+                (04) — USE VS. SKIP
               </Eyebrow>
               <h2
                 id="skip-strip-heading"

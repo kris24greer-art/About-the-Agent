@@ -231,7 +231,7 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
     <section
       id="path-journey"
       aria-labelledby="path-journey-heading"
-      className="relative border-t border-white/[0.08] bg-[#0A0D12] py-20 sm:py-24"
+      className="relative border-t border-white/10 bg-[#0A0D12] py-24 sm:py-32"
     >
       {/* Subtle path ambient wash */}
       <div
@@ -250,8 +250,8 @@ export const StickyShowcaseSection: React.FC<StickyShowcaseSectionProps> = ({
           <div className="max-w-2xl">
             <Eyebrow accent={isPath1 ? 'copper' : 'alpine'}>
               {isPath1
-                ? 'Path 1 · AI Team Training Roadmap'
-                : 'Path 2 · Websites & Automation Roadmap'}
+                ? '(03) — INSIDE THE FLOW · AI TEAM TRAINING'
+                : '(03) — INSIDE THE FLOW · WEBSITES & AUTOMATION'}
             </Eyebrow>
             <h2
               id="path-journey-heading"

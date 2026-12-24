@@ -448,3 +448,68 @@ export function toggleFaqSelection(
 export function formatUsd(amount: number): string {
   return `$${amount.toLocaleString('en-US')}`;
 }
+
+/**
+ * Maps an editorial band's top edge and height inside the viewport to a 0..1 reveal ratio.
+ */
+export function computeManifestoScrollProgress(
+  rectTop: number,
+  rectHeight: number,
+  viewportHeight: number,
+): number {
+  const safeViewport = Math.max(viewportHeight, 1);
+  const startTop = safeViewport * 0.88;
+  const endTop = safeViewport * 0.22 - Math.min(rectHeight * 0.25, 160);
+  const span = Math.max(startTop - endTop, 1);
+  const raw = (startTop - rectTop) / span;
+  return Math.max(0, Math.min(1, Number(raw.toFixed(4))));
+}
+
+/**
+ * Returns a 0..1 illumination intensity for a single word inside the scroll-illuminated manifesto.
+ */
+export function computeWordIllumination(
+  wordIndex: number,
+  totalWords: number,
+  progress: number,
+): number {
+  const safeTotal = Math.max(totalWords, 1);
+  const clampedProgress = Math.max(0, Math.min(1, progress));
+  const wordStart = (wordIndex / safeTotal) * 0.82;
+  const wordWindow = Math.max(0.18, 2.2 / safeTotal);
+  const raw = (clampedProgress - wordStart) / wordWindow;
+  return Math.max(0, Math.min(1, Number(raw.toFixed(3))));
+}
+
+export interface OpticalDofCardState {
+  translateZPx: number;
+  translateYPx: number;
+  rotateXDeg: number;
+  blurPx: number;
+  opacity: number;
+}
+
+/**
+ * Computes staggered 3D Z-depth and optical depth-of-field blur for the 4 preview artifact cards.
+ * Outer cards sit recessed and gently blurred until scroll focus pulls all 4 into sharp alignment.
+ */
+export function computeOpticalDofCardState(
+  cardIndex: number,
+  totalCards: number,
+  focusProgress: number,
+): OpticalDofCardState {
+  const clamped = Math.max(0, Math.min(1, focusProgress));
+  const eased = easeOutCubic(clamped);
+  const remaining = 1 - eased;
+  const centerIndex = (Math.max(totalCards, 1) - 1) / 2;
+  const distFromCenter = Math.abs(cardIndex - centerIndex);
+  const depthFactor = 0.45 + distFromCenter * 0.55;
+
+  return {
+    translateZPx: Number((-72 * depthFactor * remaining).toFixed(1)),
+    translateYPx: Number((26 * depthFactor * remaining).toFixed(1)),
+    rotateXDeg: Number((5.5 * depthFactor * remaining).toFixed(2)),
+    blurPx: Number((Math.min(3.2, 2.6 * distFromCenter) * remaining).toFixed(2)),
+    opacity: Number((1 - 0.36 * depthFactor * remaining).toFixed(3)),
+  };
+}

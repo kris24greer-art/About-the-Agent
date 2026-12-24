@@ -48,14 +48,14 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
     <section
       id="choose-path"
       aria-labelledby="choose-path-heading"
-      className="relative border-t border-white/[0.08] bg-[#0A0D12] py-20 sm:py-24"
+      className="relative border-t border-white/10 bg-[#0A0D12] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Heading + Compact Fit Check Toggle */}
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <Eyebrow accent={activePath === 'path2' ? 'alpine' : 'copper'}>
-              The Fork in the Road
+              (02) — CHOOSE YOUR PATH
             </Eyebrow>
             <h2
               id="choose-path-heading"

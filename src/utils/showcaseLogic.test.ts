@@ -5,7 +5,10 @@ import {
   PATH1_TRAINING_SPECS,
   PATH2_WEBSITE_AUTOMATION_SPECS,
   computeLiquidConduitState,
+  computeManifestoScrollProgress,
+  computeOpticalDofCardState,
   computeScroll3DTransform,
+  computeWordIllumination,
   easeOutCubic,
   evaluateFitCheck,
   filterLeadsByStage,
@@ -234,4 +237,32 @@ test('getPipelineFunnelMetrics computes honest proportional widths from real lea
       { stage: 'Won', count: 4, widthPercent: 33 },
     ],
   );
+});
+
+test('computeManifestoScrollProgress and computeWordIllumination progress smoothly left-to-right', () => {
+  assert.equal(computeManifestoScrollProgress(900, 400, 900), 0);
+  const mid = computeManifestoScrollProgress(420, 400, 900);
+  assert.ok(mid > 0.3 && mid < 0.75);
+  assert.equal(computeManifestoScrollProgress(0, 400, 900), 1);
+
+  assert.equal(computeWordIllumination(0, 20, 0), 0);
+  assert.ok(computeWordIllumination(0, 20, 0.4) > computeWordIllumination(15, 20, 0.4));
+  assert.equal(computeWordIllumination(19, 20, 1), 1);
+});
+
+test('computeOpticalDofCardState pulls blurred recessed cards into sharp alignment at progress 1', () => {
+  const outerRest = computeOpticalDofCardState(0, 4, 0);
+  const innerRest = computeOpticalDofCardState(1, 4, 0);
+  assert.ok(outerRest.blurPx > innerRest.blurPx);
+  assert.ok(outerRest.translateZPx < innerRest.translateZPx);
+  assert.ok(outerRest.opacity < 1);
+
+  const outerFocused = computeOpticalDofCardState(0, 4, 1);
+  assert.deepEqual(outerFocused, {
+    translateZPx: 0,
+    translateYPx: 0,
+    rotateXDeg: 0,
+    blurPx: 0,
+    opacity: 1,
+  });
 });
